@@ -1,12 +1,16 @@
 import { Link } from 'react-router-dom'
+import Escudo from './Escudo'
 
-// Tarjeta del colegio con forma de etiqueta cosida, en el color del uniforme.
+// Fila de la lista de colegios: escudo, nombre, niveles y flecha.
 export default function EtiquetaColegio({ colegio, detalle }) {
   return (
-    <Link to={`/colegios/${colegio.id}`} className="etiqueta-col" style={{ '--c': colegio.color }}>
-      <span className="etiqueta-col__nombre">{colegio.nombre}</span>
-      <span className="etiqueta-col__nivel">{detalle || colegio.nivel.replaceAll(' · ', ', ')}</span>
-      <span className="etiqueta-col__ver">Ver uniforme</span>
+    <Link to={`/colegios/${colegio.id}`} className="fila-col">
+      <Escudo colegio={colegio} size={42} />
+      <span className="fila-col__txt">
+        <span className="fila-col__nombre">{colegio.nombre}</span>
+        <span className="fila-col__nivel">{detalle || colegio.nivel.replaceAll(' · ', ', ')}</span>
+      </span>
+      <span className="fila-col__ver">Ver uniforme <span aria-hidden="true">→</span></span>
     </Link>
   )
 }

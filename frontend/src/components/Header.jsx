@@ -2,14 +2,12 @@ import { Link, NavLink } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore } from '../store'
 
-// Logo con forma de etiqueta de ropa cosida
-export function Logo() {
-  return (
-    <span className="logo">
-      <b>GEM</b>
-      <span>Indumentaria</span>
-    </span>
-  )
+import logoGem from '../assets/logo-gem.png'
+import logoGemBlanco from '../assets/logo-gem-blanco.png'
+
+// Logo real de GEM Indumentaria. "claro" es la versión para fondos oscuros.
+export function Logo({ claro = false }) {
+  return <img className="logo" src={claro ? logoGemBlanco : logoGem} alt="GEM Indumentaria" width="351" height="240" />
 }
 
 export default function Header() {

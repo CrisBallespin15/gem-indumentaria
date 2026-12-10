@@ -35,7 +35,7 @@ export default function Inicio() {
 
       <section className="contenedor seccion">
         <h2>Elegí el colegio</h2>
-        <div className="grilla-colegios">
+        <div className="lista-col">
           {colegios.map((c) => <EtiquetaColegio key={c.id} colegio={c} />)}
         </div>
         <p className="aclaracion">¿No está tu colegio? Acercate al local: trabajamos con más escuelas y las vamos sumando a la página.</p>
