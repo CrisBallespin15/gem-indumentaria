@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore, pesos, stockTotal } from '../store'
-import { TIPOS, TALLES_NINO, TALLES_ADULTO, TALLES_MEDIAS } from '../data/seed'
+import { TIPOS, TALLES_NINO, TALLES_ADULTO, TALLES_MEDIAS, PARA, paraDe } from '../data/seed'
 import Prenda from '../components/Prenda'
 
 // Achica la foto antes de guardarla para no llenar el almacenamiento
@@ -23,7 +23,7 @@ function leerImagen(file) {
 function EditorProducto({ inicial, colegioId, onCerrar }) {
   const { guardarProducto } = useStore()
   const [p, setP] = useState(
-    inicial || { colegio: colegioId, tipo: 'chomba', nombre: '', precio: '', color: '#ffffff', imagen: null, stockMin: 10, talles: {} },
+    inicial ? { ...inicial, para: paraDe(inicial) } : { colegio: colegioId, tipo: 'chomba', para: 'unisex', nombre: '', precio: '', color: '#ffffff', imagen: null, stockMin: 10, talles: {} },
   )
   const [nuevoTalle, setNuevoTalle] = useState('')
   const listaBase = p.tipo === 'medias' ? TALLES_MEDIAS : [...TALLES_NINO, ...TALLES_ADULTO]
@@ -65,6 +65,11 @@ function EditorProducto({ inicial, colegioId, onCerrar }) {
             <label>Tipo de prenda
               <select value={p.tipo} onChange={(e) => set('tipo', e.target.value)}>
                 {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <label>Para quién es
+              <select value={p.para} onChange={(e) => set('para', e.target.value)}>
+                {Object.entries(PARA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </label>
             <label>Nombre<input value={p.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Ej: Chomba blanca con escudo" required /></label>
@@ -173,7 +178,7 @@ export default function Productos() {
                   {lista.map((p) => (
                     <tr key={p.id}>
                       <td className="mini">{p.imagen ? <img src={p.imagen} alt="" /> : <Prenda tipo={p.tipo} color={p.color} />}</td>
-                      <td><b>{p.nombre}</b><br /><span className="tenue chico">{TIPOS[p.tipo]}</span></td>
+                      <td><b>{p.nombre}</b><br /><span className="tenue chico">{TIPOS[p.tipo]} · {PARA[paraDe(p)]}</span></td>
                       <td className="der">{pesos(p.precio)}</td>
                       <td>
                         <div className="chips">

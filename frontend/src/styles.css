@@ -488,6 +488,15 @@ p { line-height: 1.6; margin: 0 0 .9em; }
 .pestanas button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 12px 16px; font-weight: 700; font-size: 1.05rem; color: var(--texto-2); cursor: pointer; white-space: nowrap; }
 .pestanas button:hover { color: var(--tinta); }
 .pestanas button.activa { color: var(--tinta); border-color: var(--tinta); }
+.para { margin: 6px 0 8px; }
+.para__label { display: block; font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+.para__opciones { display: flex; gap: 10px; flex-wrap: wrap; }
+.para__opciones button { flex: 1 1 0; min-width: 110px; min-height: 56px; padding: 8px 16px; border: 2px solid var(--linea); background: #fff; border-radius: 10px; font: inherit; font-weight: 700; font-size: 1.1rem; color: var(--tinta); cursor: pointer; }
+.para__opciones button:hover { border-color: var(--tinta); }
+.para__opciones button.activa { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.para__opciones button:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
+.bloque-prendas { margin-top: 30px; }
+.bloque-prendas__titulo { font-size: 1.3rem; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid #e1dccf; }
 .colegio .grilla-productos { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
 
 .tu-lista { position: sticky; top: 100px; background: var(--arena); border: 1px solid #e6dfcf; border-radius: 16px; padding: 22px; margin-top: 52px; }

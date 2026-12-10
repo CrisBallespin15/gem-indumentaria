@@ -18,6 +18,19 @@ export const TIPOS = {
   medias: 'Medias / soquetes',
 }
 
+// Para quién es cada prenda. "unisex" se muestra tanto en Varones como en Mujeres.
+export const PARA = { varones: 'Varones', mujeres: 'Mujeres', unisex: 'Varones y mujeres', jardin: 'Jardín' }
+
+// Prendas cargadas antes de existir el campo "para": se deduce por el tipo y el nombre.
+export function paraDe(p) {
+  if (p.para) return p.para
+  const n = (p.nombre || '').toLowerCase()
+  if (n.includes('jardín') || n.includes('jardin')) return 'jardin'
+  if (p.tipo === 'pollera') return 'mujeres'
+  if (p.tipo === 'pantalon' || p.tipo === 'bermuda') return 'varones'
+  return 'unisex'
+}
+
 function talles(lista, base, min, agotar) {
   const t = {}
   lista.forEach((k, i) => {
@@ -50,7 +63,7 @@ const p = (colegio, tipo, nombre, precio, color, lista, base = 40, min = 15, ext
   ...talles(lista, base, min, n % 4 === 1),
 })
 
-export const SEED_PRODUCTOS = [
+const PRODUCTOS = [
   p('comercio', 'chomba', 'Chomba piqué con escudo', 24500, '#ffffff', [...TALLES_NINO.slice(4), ...TALLES_ADULTO]),
   p('comercio', 'pantalon', 'Pantalón de vestir azul', 29000, '#1f3a8a', [...TALLES_NINO.slice(4), ...TALLES_ADULTO]),
   p('comercio', 'pollera', 'Pollera pantalón azul', 27500, '#1f3a8a', [...TALLES_NINO.slice(4), 'S', 'M', 'L', 'XL']),
@@ -66,7 +79,7 @@ export const SEED_PRODUCTOS = [
   p('inmaculada', 'conjunto', 'Conjunto de educación física bordó', 46000, '#7a1630', TALLES_TODOS, 30, 10),
 
   p('valle', 'chomba', 'Chomba blanca con escudo', 24500, '#ffffff', TALLES_TODOS),
-  p('valle', 'bermuda', 'Bermuda verde (varones)', 22000, '#0f5a3c', TALLES_NINO),
+  p('valle', 'bermuda', 'Bermuda verde', 22000, '#0f5a3c', TALLES_NINO),
   p('valle', 'pollera', 'Pollera pantalón verde', 27500, '#0f5a3c', [...TALLES_NINO, 'S', 'M', 'L']),
   p('valle', 'pantalon', 'Pantalón verde', 29000, '#0f5a3c', [...TALLES_NINO.slice(3), ...TALLES_ADULTO]),
   p('valle', 'campera', 'Campera de abrigo verde', 52000, '#0f5a3c', TALLES_TODOS, 25, 8),
@@ -87,7 +100,12 @@ export const SEED_PRODUCTOS = [
   p('rpp-secundaria', 'pantalon', 'Pantalón azul', 29000, '#14213d', [...TALLES_NINO.slice(4), ...TALLES_ADULTO]),
   p('rpp-secundaria', 'campera', 'Campera de abrigo azul', 52000, '#14213d', [...TALLES_NINO.slice(4), ...TALLES_ADULTO], 25, 8),
   p('rpp-secundaria', 'conjunto', 'Conjunto de educación física', 46000, '#14213d', [...TALLES_NINO.slice(4), ...TALLES_ADULTO], 30, 10),
+
+  p('inmaculada', 'conjunto', 'Conjunto de jardín (buzo y pantalón)', 38000, '#7a1630', ['2', '4', '6'], 20, 6),
+  p('inmaculada', 'pollera', 'Pollera escocesa (mujeres, 1.º grado a 6.º año)', 31000, '#7a1630', [...TALLES_NINO, 'S', 'M', 'L'], 25, 8),
 ]
+
+export const SEED_PRODUCTOS = PRODUCTOS.map((x) => ({ ...x, para: paraDe(x) }))
 
 export const SEED_CONFIG = {
   descuentoTransferencia: 10,
@@ -109,7 +127,7 @@ export function seedPedidos() {
       cliente: { nombre: 'Lucía Fernández', celular: '381 555-0142', direccion: 'Av. Independencia 450', localidad: 'Banda del Río Salí' },
       items: [
         { productId: 'p13', nombre: 'Chomba blanca con escudo', colegio: 'Colegio Nuestra Señora del Valle', talle: '10', cant: 2, precio: 24500 },
-        { productId: 'p14', nombre: 'Bermuda verde (varones)', colegio: 'Colegio Nuestra Señora del Valle', talle: '10', cant: 1, precio: 22000 },
+        { productId: 'p14', nombre: 'Bermuda verde', colegio: 'Colegio Nuestra Señora del Valle', talle: '10', cant: 1, precio: 22000 },
       ],
       subtotal: 71000, descuento: 7100, envio: 1500, total: 65400,
     },

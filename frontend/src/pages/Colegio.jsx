@@ -4,6 +4,11 @@ import { useStore } from '../store'
 import TarjetaProducto from '../components/TarjetaProducto'
 import TuLista from '../components/TuLista'
 import Escudo from '../components/Escudo'
+import { paraDe } from '../data/seed'
+
+const GRUPOS = [['varones', 'Varones'], ['mujeres', 'Mujeres'], ['jardin', 'Jardín']]
+// Una prenda unisex aparece en Varones y en Mujeres; las de jardín solo en Jardín.
+const esDe = (p, g) => { const x = paraDe(p); return x === g || (x === 'unisex' && g !== 'jardin') }
 
 const SECCIONES = [
   ['diario', 'Uniforme diario', ['chomba', 'remera', 'camisa', 'pantalon', 'bermuda', 'pollera']],
@@ -17,8 +22,7 @@ export default function Colegio() {
   const c = colegio(id)
   const [params] = useSearchParams()
   const prenda = params.get('prenda')
-  const [tab, setTab] = useState({ id, valor: 'todo' })
-  const activa = tab.id === id ? tab.valor : 'todo'
+  const [tab, setTab] = useState({ id: null, valor: null })
 
   // Si se llega desde el carrusel, mostrar directamente esa prenda
   useEffect(() => {
@@ -32,9 +36,14 @@ export default function Colegio() {
 
   if (!c) return <section className="contenedor seccion"><p>Colegio no encontrado. <Link to="/colegios" className="link">Ver colegios</Link></p></section>
   const todos = productos.filter((p) => p.colegio === id)
-  const secciones = SECCIONES.filter(([, , tipos]) => todos.some((p) => tipos.includes(p.tipo)))
-  const actual = SECCIONES.find(([k]) => k === activa)
-  const lista = actual ? todos.filter((p) => actual[2].includes(p.tipo)) : todos
+  const grupos = GRUPOS.filter(([g]) => todos.some((p) => esDe(p, g)))
+  const pp = prenda && todos.find((p) => p.id === prenda)
+  const inicial = (pp && grupos.find(([g]) => esDe(pp, g))?.[0]) || grupos[0]?.[0]
+  const activa = tab.id === id && grupos.some(([g]) => g === tab.valor) ? tab.valor : inicial
+  const delGrupo = todos.filter((p) => esDe(p, activa))
+  const bloques = SECCIONES.map(([k, t, tipos]) => [k, t, delGrupo.filter((p) => tipos.includes(p.tipo))]).filter(([, , l]) => l.length)
+  const otras = delGrupo.filter((p) => !SECCIONES.some(([, , tipos]) => tipos.includes(p.tipo)))
+  if (otras.length) bloques.push(['otras', 'Otras prendas', otras])
   const cant = carrito.reduce((a, i) => a + i.cant, 0)
   const elegir = (valor) => setTab({ id, valor })
 
@@ -51,18 +60,25 @@ export default function Colegio() {
             </div>
           </header>
 
-          {secciones.length > 1 && (
-            <div className="pestanas" role="tablist" aria-label="Tipo de prenda">
-              <button role="tab" aria-selected={activa === 'todo'} className={activa === 'todo' ? 'activa' : ''} onClick={() => elegir('todo')}>Todo</button>
-              {secciones.map(([k, t]) => (
-                <button key={k} role="tab" aria-selected={activa === k} className={activa === k ? 'activa' : ''} onClick={() => elegir(k)}>{t}</button>
-              ))}
+          {grupos.length > 1 && (
+            <div className="para" role="tablist" aria-label="¿Para quién es el uniforme?">
+              <span className="para__label">¿Para quién es?</span>
+              <div className="para__opciones">
+                {grupos.map(([g, t]) => (
+                  <button key={g} role="tab" aria-selected={activa === g} className={activa === g ? 'activa' : ''} onClick={() => elegir(g)}>{t}</button>
+                ))}
+              </div>
             </div>
           )}
 
-          <div className="grilla-productos">
-            {lista.map((p) => <TarjetaProducto key={p.id} p={p} />)}
-          </div>
+          {bloques.map(([k, t, l]) => (
+            <section key={k} className="bloque-prendas">
+              <h2 className="bloque-prendas__titulo">{t}</h2>
+              <div className="grilla-productos">
+                {l.map((p) => <TarjetaProducto key={p.id} p={p} />)}
+              </div>
+            </section>
+          ))}
           {!todos.length && <p className="tenue">Todavía no hay prendas cargadas para este colegio.</p>}
         </div>
 
