@@ -21,7 +21,7 @@ export default function Header() {
   return (
     <header className="header">
       <div className="contenedor header__fila">
-        <Link to="/" onClick={cerrar} aria-label="GEM Indumentaria, inicio"><Logo /></Link>
+        <Link to="/" onClick={cerrar} className="marca" aria-label="GEM Indumentaria, inicio"><Logo /><span className="marca__sub">Uniformes escolares<br />Banda del Río Salí</span></Link>
         <nav className={'nav' + (abierto ? ' nav--abierto' : '')} aria-label="Principal">
           <NavLink to="/colegios" onClick={cerrar}>Colegios</NavLink>
           <NavLink to="/preguntas" onClick={cerrar}>Preguntas</NavLink>

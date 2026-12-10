@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useStore, pesos } from '../store'
 import EtiquetaColegio from '../components/EtiquetaColegio'
 import BuscadorColegio from '../components/BuscadorColegio'
+import Carrusel from '../components/Carrusel'
 
 export default function Inicio() {
   const { colegios, config } = useStore()
@@ -11,10 +12,10 @@ export default function Inicio() {
       <section className="hero">
         <div className="contenedor hero__grid">
           <div className="hero__texto">
-            <h1>Uniformes escolares de fábrica, para comprar desde casa.</h1>
+            <h1>Todo el uniforme del colegio, en <span className="subrayado">un solo lugar</span></h1>
             <p>
-              Elegí el colegio y el talle, pagá online y te lo llevamos a domicilio.
-              Si preferís, lo retirás en el local de Belgrano 93.
+              Buscá el colegio de tus chicos, elegí los talles y pagá online.
+              Te lo llevamos a casa o lo retirás en el local de Belgrano 93, sin esperar.
             </p>
           </div>
           <BuscadorColegio />
@@ -29,6 +30,8 @@ export default function Inicio() {
           <p><b>Envío {pesos(config.costoEnvio)}</b> en {new Intl.ListFormat('es').format(config.zonasEnvio)}.</p>
         </div>
       </section>
+
+      <Carrusel />
 
       <section className="contenedor seccion">
         <h2>Elegí el colegio</h2>

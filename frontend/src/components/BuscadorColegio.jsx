@@ -8,36 +8,34 @@ export function filtrarColegios(colegios, q) {
   return colegios.filter((c) => norm(c.nombre + ' ' + c.localidad).includes(norm(q.trim())))
 }
 
-// Buscador con sugerencias: escribir parte del nombre y tocar el colegio.
+// Buscador con sugerencias y accesos rápidos a los colegios
 export default function BuscadorColegio() {
   const { colegios } = useStore()
   const [q, setQ] = useState('')
-  const res = q.trim().length >= 2 ? filtrarColegios(colegios, q).slice(0, 5) : []
+  const buscando = q.trim().length >= 2
+  const lista = buscando ? filtrarColegios(colegios, q) : colegios
 
   return (
     <div className="buscador">
-      <label htmlFor="buscar-colegio" className="buscador__label">Buscá el colegio</label>
+      <label htmlFor="buscar-colegio" className="buscador__label">¿A qué colegio va?</label>
       <input
         id="buscar-colegio"
         type="search"
-        placeholder="Escribí el nombre, por ejemplo: Valle"
+        placeholder="Escribí el nombre del colegio"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoComplete="off"
       />
-      {q.trim().length >= 2 && (
-        <ul className="buscador__lista">
-          {res.map((c) => (
-            <li key={c.id}>
-              <Link to={`/colegios/${c.id}`}>
-                <span className="punto" style={{ background: c.color }} />
-                {c.nombre}
-              </Link>
-            </li>
-          ))}
-          {!res.length && <li className="buscador__vacio">No lo encontramos. Probá con otra palabra o mirá la lista completa.</li>}
-        </ul>
-      )}
+      <div className="buscador__chips">
+        {lista.slice(0, 6).map((c) => (
+          <Link key={c.id} to={`/colegios/${c.id}`} className="chip-colegio">
+            <span className="punto" style={{ background: c.color }} />
+            {c.nombre.replace(/^(Colegio|Escuela) (de )?/, '')}
+          </Link>
+        ))}
+      </div>
+      {buscando && !lista.length && <p className="buscador__vacio">No lo encontramos. Probá con otra palabra o consultá en el local.</p>}
+      <p className="buscador__nota">Colegios, prendas y precios de ejemplo para esta demo.</p>
     </div>
   )
 }

@@ -56,7 +56,7 @@ export default function App() {
 
   return (
     <>
-      <div className="aviso-demo">Versión de demostración: los pagos son simulados y los precios son de ejemplo</div>
+      <div className="aviso-demo">Ya estamos tomando pedidos para el ciclo lectivo 2027. <span>Versión de demostración: pagos simulados.</span></div>
       <Header />
       <main>
         <Routes>
