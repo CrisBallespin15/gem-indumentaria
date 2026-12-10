@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore, pesos, stockTotal } from '../store'
 import { Escenario } from './TarjetaProducto'
+import FichaProducto from './FichaProducto'
 
 // Mezcla las prendas para que se alternen los colegios
 function intercalar(productos, colegios) {
@@ -20,6 +20,8 @@ export default function Carrusel() {
   const { productos, colegios } = useStore()
   const pista = useRef(null)
   const [pos, setPos] = useState({ inicio: true, fin: false })
+  const [abierta, setAbierta] = useState(null)
+  const cerrar = useCallback(() => setAbierta(null), [])
   const lista = intercalar(productos, colegios)
 
   function actualizar() {
@@ -54,7 +56,7 @@ export default function Carrusel() {
         {lista.map((p) => {
           const c = colegios.find((x) => x.id === p.colegio)
           return (
-            <Link key={p.id} to={`/colegios/${p.colegio}?prenda=${p.id}`} className="mini-prenda">
+            <button key={p.id} type="button" className="mini-prenda mini-prenda--btn" onClick={() => setAbierta(p.id)} aria-label={`Ver ${p.nombre}`}>
               <Escenario p={p} color={c?.color} />
               <div className="mini-prenda__cuerpo">
                 <span className="mini-prenda__colegio"><span className="punto" style={{ background: c?.color }} />{c?.nombre}</span>
@@ -62,10 +64,11 @@ export default function Carrusel() {
                 <span className="mini-prenda__precio">{pesos(p.precio)}</span>
                 <span className="mini-prenda__ver">Ver talles</span>
               </div>
-            </Link>
+            </button>
           )
         })}
       </div>
+      {abierta && productos.some((p) => p.id === abierta) && <FichaProducto key={abierta} p={productos.find((p) => p.id === abierta)} onCerrar={cerrar} />}
     </section>
   )
 }

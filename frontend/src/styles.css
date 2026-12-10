@@ -265,6 +265,8 @@ p { line-height: 1.6; margin: 0 0 .9em; }
   padding: 6px max(20px, calc((100% - 1140px) / 2)) 18px; scroll-padding-inline: max(20px, calc((100% - 1140px) / 2));
   scrollbar-width: thin;
 }
+.mini-prenda--btn { font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; }
+.mini-prenda--btn:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
 .mini-prenda {
   scroll-snap-align: start; background: #fff; border: 1px solid #dfe2e6; border-radius: 16px; overflow: hidden;
   text-decoration: none; display: flex; flex-direction: column;
