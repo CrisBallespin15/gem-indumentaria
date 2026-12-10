@@ -1,7 +1,8 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useStore } from '../store'
 import TarjetaProducto from '../components/TarjetaProducto'
+import FichaProducto from '../components/FichaProducto'
 import TuLista from '../components/TuLista'
 import Escudo from '../components/Escudo'
 import { paraDe } from '../data/seed'
@@ -24,15 +25,10 @@ export default function Colegio() {
   const prenda = params.get('prenda')
   const [tab, setTab] = useState({ id: null, valor: null })
 
-  // Si se llega desde el carrusel, mostrar directamente esa prenda
-  useEffect(() => {
-    if (!prenda) return
-    const el = document.getElementById(`prenda-${prenda}`)
-    if (!el) return
-    const t1 = setTimeout(() => { el.scrollIntoView({ block: 'center' }); el.classList.add('producto--destacado') }, 60)
-    const t2 = setTimeout(() => el.classList.remove('producto--destacado'), 2600)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [prenda])
+  // Ficha abierta: la que se toca, o la que viene en el link (?prenda=) desde el carrusel del inicio
+  const [ficha, setFicha] = useState({ col: null, id: null })
+  const fichaId = ficha.col === id ? ficha.id : prenda
+  const cerrarFicha = useCallback(() => setFicha({ col: id, id: '' }), [id])
 
   if (!c) return <section className="contenedor seccion"><p>Colegio no encontrado. <Link to="/colegios" className="link">Ver colegios</Link></p></section>
   const todos = productos.filter((p) => p.colegio === id)
@@ -75,7 +71,7 @@ export default function Colegio() {
             <section key={k} className="bloque-prendas">
               <h2 className="bloque-prendas__titulo">{t}</h2>
               <div className="grilla-productos">
-                {l.map((p) => <TarjetaProducto key={p.id} p={p} />)}
+                {l.map((p) => <TarjetaProducto key={p.id} p={p} onAbrir={(x) => setFicha({ col: id, id: x.id })} />)}
               </div>
             </section>
           ))}
@@ -83,6 +79,7 @@ export default function Colegio() {
         </div>
 
         <TuLista />
+        {fichaId && todos.some((p) => p.id === fichaId) && <FichaProducto key={fichaId} p={todos.find((p) => p.id === fichaId)} onCerrar={cerrarFicha} />}
       </div>
 
       {cant > 0 && (
