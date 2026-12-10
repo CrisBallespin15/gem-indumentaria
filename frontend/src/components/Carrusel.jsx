@@ -3,26 +3,24 @@ import { useStore, pesos, stockTotal } from '../store'
 import { Escenario } from './TarjetaProducto'
 import FichaProducto from './FichaProducto'
 
-// Mezcla las prendas para que se alternen los colegios
-function intercalar(productos, colegios) {
-  const porColegio = colegios.map((c, j) => {
-    const l = productos.filter((p) => p.colegio === c.id && stockTotal(p) > 0)
-    return l.slice(j % (l.length || 1)).concat(l.slice(0, j % (l.length || 1))) // cada colegio arranca por otra prenda
-  })
-  const out = []
-  for (let i = 0; out.length < 14 && porColegio.some((l) => l[i]); i++) {
-    porColegio.forEach((l) => l[i] && out.push(l[i]))
-  }
-  return out.slice(0, 14)
+// Lo más vendido: unidades vendidas por prenda en los pedidos (sin contar los cancelados).
+// Solo prendas con stock; como máximo 10.
+function masVendidos(productos, pedidos) {
+  const vendidas = {}
+  pedidos.filter((ped) => ped.estado !== 'cancelado').forEach((ped) => ped.items.forEach((i) => { vendidas[i.productId] = (vendidas[i.productId] || 0) + i.cant }))
+  return productos
+    .filter((p) => vendidas[p.id] > 0 && stockTotal(p) > 0)
+    .sort((a, b) => vendidas[b.id] - vendidas[a.id])
+    .slice(0, 10)
 }
 
 export default function Carrusel() {
-  const { productos, colegios } = useStore()
+  const { productos, colegios, pedidos } = useStore()
   const pista = useRef(null)
   const [pos, setPos] = useState({ inicio: true, fin: false })
   const [abierta, setAbierta] = useState(null)
   const cerrar = useCallback(() => setAbierta(null), [])
-  const lista = intercalar(productos, colegios)
+  const lista = masVendidos(productos, pedidos)
 
   function actualizar() {
     const el = pista.current
@@ -39,12 +37,12 @@ export default function Carrusel() {
   if (!lista.length) return null
 
   return (
-    <section className="carrusel" aria-roledescription="carrusel" aria-label="Prendas de todos los colegios">
+    <section className="carrusel" aria-roledescription="carrusel" aria-label="Lo más vendido">
       <div className="contenedor">
         <div className="carrusel__cabeza">
           <div>
-            <h2>Prendas de todos los colegios</h2>
-            <p className="tenue">Tocá una prenda para ver los talles y comprarla.</p>
+            <h2>Lo más vendido</h2>
+            <p className="tenue">Las prendas que más se llevan las familias. Tocá una para ver los talles y comprarla.</p>
           </div>
           <div className="carrusel__flechas">
             <button onClick={() => mover(-1)} disabled={pos.inicio} aria-label="Ver prendas anteriores">‹</button>
@@ -53,11 +51,11 @@ export default function Carrusel() {
         </div>
       </div>
       <div className="carrusel__pista" ref={pista} onScroll={actualizar}>
-        {lista.map((p) => {
+        {lista.map((p, i) => {
           const c = colegios.find((x) => x.id === p.colegio)
           return (
             <button key={p.id} type="button" className="mini-prenda mini-prenda--btn" onClick={() => setAbierta(p.id)} aria-label={`Ver ${p.nombre}`}>
-              <Escenario p={p} color={c?.color} />
+              <Escenario p={p} color={c?.color}><span className="ranking" aria-label={`Puesto ${i + 1} en ventas`}>N.º {i + 1}</span></Escenario>
               <div className="mini-prenda__cuerpo">
                 <span className="mini-prenda__colegio"><span className="punto" style={{ background: c?.color }} />{c?.nombre}</span>
                 <b className="mini-prenda__nombre">{p.nombre}</b>

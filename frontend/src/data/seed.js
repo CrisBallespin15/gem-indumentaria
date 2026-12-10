@@ -117,11 +117,46 @@ export const SEED_CONFIG = {
   clave: 'gem2026',
 }
 
+// Historial de ventas de ejemplo (pedidos ya entregados de las últimas semanas), para que
+// el panel y "Lo más vendido" no arranquen vacíos. Generado siempre igual.
+function historial(h) {
+  const nombres = ['Carla Medina', 'Jorge Paz', 'Valeria Soria', 'Diego Ruiz', 'Natalia Gómez', 'Hernán Díaz', 'Paola Herrera', 'Sergio Luna']
+  const zonas = ['Banda del Río Salí', 'Lastenia', 'Alderetes']
+  // cuánto se vende cada tipo de prenda (las chombas y los conjuntos salen más)
+  const peso = { chomba: 6, conjunto: 4, pantalon: 3, pollera: 3, remera: 3, bermuda: 2, medias: 2, campera: 1, camisa: 1 }
+  const bolsa = SEED_PRODUCTOS.flatMap((p) => Array(peso[p.tipo] || 1).fill(p))
+  let r = 11
+  const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280
+  const out = []
+  for (let k = 0; k < 40; k++) {
+    const items = []
+    const n = 1 + Math.floor(rnd() * 3)
+    for (let j = 0; j < n; j++) {
+      const p = bolsa[Math.floor(rnd() * bolsa.length)]
+      const talles = Object.keys(p.talles)
+      if (items.some((i) => i.productId === p.id)) continue
+      items.push({ productId: p.id, nombre: p.nombre, colegio: SEED_COLEGIOS.find((c) => c.id === p.colegio).nombre, talle: talles[Math.floor(rnd() * talles.length)], cant: 1 + Math.floor(rnd() * 2), precio: p.precio })
+    }
+    const subtotal = items.reduce((a, i) => a + i.precio * i.cant, 0)
+    const mp = rnd() < 0.6, envio = rnd() < 0.5
+    const descuento = mp ? Math.round(subtotal * 0.1) : 0
+    const letras = 'ABCDEFGHJKLMNPRSTUVWXYZ'
+    out.push({
+      numero: 960 + k, codigo: letras[k % letras.length] + letras[(k * 7) % letras.length] + String(10 + ((k * 37) % 90)),
+      fecha: h(24 * (40 - k) * 0.5 + 30), estado: 'entregado', entrega: envio ? 'envio' : 'retiro', medioPago: mp ? 'mp_dinero' : 'tarjeta', cuotas: 1,
+      cliente: { nombre: nombres[k % nombres.length], celular: `381 555-0${String(200 + k)}`, direccion: envio ? `Calle ${10 + k} n.º ${100 + k * 3}` : '', localidad: zonas[k % zonas.length] },
+      items, subtotal, descuento, envio: envio ? 1500 : 0, total: subtotal - descuento + (envio ? 1500 : 0),
+    })
+  }
+  return out
+}
+
 // Algunos pedidos para que el panel no arranque vacío
 export function seedPedidos() {
   const hoy = new Date()
   const h = (horas) => new Date(hoy.getTime() - horas * 3600e3).toISOString()
   return [
+    ...historial(h),
     {
       numero: 1001, codigo: 'KR27', fecha: h(26), estado: 'entregado', entrega: 'envio', medioPago: 'mp_dinero', cuotas: 1,
       cliente: { nombre: 'Lucía Fernández', celular: '381 555-0142', direccion: 'Av. Independencia 450', localidad: 'Banda del Río Salí' },
