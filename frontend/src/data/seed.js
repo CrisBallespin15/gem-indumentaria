@@ -33,8 +33,8 @@ export const SEED_COLEGIOS = [
   { id: 'inmaculada', nombre: 'Colegio Inmaculada Concepción', localidad: 'Banda del Río Salí', nivel: 'Jardín · Primario · Secundario', color: '#7a1630', color2: '#ffffff' },
   { id: 'valle', nombre: 'Colegio Nuestra Señora del Valle', localidad: 'Banda del Río Salí', nivel: 'Primario · Secundario', color: '#0f5a3c', color2: '#ffffff' },
   { id: 'santarita', nombre: 'Colegio Santa Rita', localidad: 'Banda del Río Salí', nivel: 'Primario · Secundario', color: '#3a2a6b', color2: '#ffffff' },
-  { id: 'rpp-primaria', nombre: 'Escuela Ramón Paz Posse — Primaria', localidad: 'Banda del Río Salí', nivel: 'Primario', color: '#0e6e8c', color2: '#ffffff' },
-  { id: 'rpp-secundaria', nombre: 'Escuela Ramón Paz Posse — Secundaria', localidad: 'Banda del Río Salí', nivel: 'Secundario', color: '#14213d', color2: '#ffffff' },
+  { id: 'rpp-primaria', nombre: 'Escuela Ramón Paz Posse (primaria)', localidad: 'Banda del Río Salí', nivel: 'Primario', color: '#0e6e8c', color2: '#ffffff' },
+  { id: 'rpp-secundaria', nombre: 'Escuela Ramón Paz Posse (secundaria)', localidad: 'Banda del Río Salí', nivel: 'Secundario', color: '#14213d', color2: '#ffffff' },
 ]
 
 let n = 0
@@ -57,9 +57,9 @@ export const SEED_PRODUCTOS = [
   p('comercio', 'conjunto', 'Conjunto de educación física', 46000, '#1f3a8a', [...TALLES_NINO.slice(4), ...TALLES_ADULTO], 30, 10),
   p('comercio', 'medias', 'Soquetes de gimnasia (par)', 3500, '#ffffff', TALLES_MEDIAS, 80, 20),
 
-  p('inmaculada', 'chomba', 'Chomba jardín — Sala de 3 (amarilla)', 21000, '#f2c230', ['2', '4'], 25, 8),
-  p('inmaculada', 'chomba', 'Chomba jardín — Sala de 4 (celeste)', 21000, '#6fb7e8', ['4', '6'], 25, 8),
-  p('inmaculada', 'chomba', 'Chomba jardín — Sala de 5 (verde)', 21000, '#5fae6b', ['4', '6'], 25, 8),
+  p('inmaculada', 'chomba', 'Chomba amarilla, jardín sala de 3', 21000, '#f2c230', ['2', '4'], 25, 8),
+  p('inmaculada', 'chomba', 'Chomba celeste, jardín sala de 4', 21000, '#6fb7e8', ['4', '6'], 25, 8),
+  p('inmaculada', 'chomba', 'Chomba verde, jardín sala de 5', 21000, '#5fae6b', ['4', '6'], 25, 8),
   p('inmaculada', 'chomba', 'Chomba bordó con escudo (1.º grado a 6.º año)', 24500, '#7a1630', TALLES_TODOS),
   p('inmaculada', 'pantalon', 'Pantalón gris', 29000, '#8a8d91', TALLES_TODOS),
   p('inmaculada', 'pollera', 'Pollera pantalón gris', 27500, '#8a8d91', [...TALLES_NINO, 'S', 'M', 'L', 'XL']),

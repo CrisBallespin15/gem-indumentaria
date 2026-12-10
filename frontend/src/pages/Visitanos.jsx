@@ -16,7 +16,7 @@ export default function Visitanos() {
           <h3>Horarios</h3>
           <table className="tabla tabla--simple">
             <tbody>
-              <tr><td>Lunes a viernes</td><td>9 a 13 hs · 17 a 21 hs</td></tr>
+              <tr><td>Lunes a viernes</td><td>9 a 13 hs y 17 a 21 hs</td></tr>
               <tr><td>Sábados</td><td>9 a 13 hs</td></tr>
               <tr><td>Domingos</td><td>Cerrado</td></tr>
             </tbody>

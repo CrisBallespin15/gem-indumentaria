@@ -10,7 +10,7 @@ export default function AdminLayout() {
   return (
     <div className="admin">
       <aside className="admin__menu">
-        <Logo claro />
+        <Logo />
         <nav>
           <NavLink to="/admin" end>Pedidos {aPreparar > 0 && <span className="burbuja">{aPreparar}</span>}</NavLink>
           <NavLink to="/admin/productos">Colegios y productos</NavLink>

@@ -69,7 +69,7 @@ export default function Carrito() {
                 <div className="item__info">
                   <b>{i.nombre}</b>
                   <span>{i.colegio}</span>
-                  <span>Talle {i.talle.split(' ')[0]} · {pesos(i.precio)} c/u</span>
+                  <span>Talle {i.talle.split(' ')[0]}, {pesos(i.precio)} cada una</span>
                 </div>
                 <div className="cantidad">
                   <button type="button" onClick={() => cambiarCant(i.productId, i.talle, i.cant - 1)} aria-label="Restar">−</button>
@@ -86,11 +86,11 @@ export default function Carrito() {
             <div className="opciones">
               <label className={'opcion' + (entrega === 'envio' ? ' opcion--activa' : '')}>
                 <input type="radio" checked={entrega === 'envio'} onChange={() => setEntrega('envio')} />
-                <div><b>Envío a domicilio · {pesos(config.costoEnvio)}</b><span>Solo en {config.zonasEnvio.join(', ')}</span></div>
+                <div><b>Envío a domicilio: {pesos(config.costoEnvio)}</b><span>Solo en {config.zonasEnvio.join(', ')}</span></div>
               </label>
               <label className={'opcion' + (entrega === 'retiro' ? ' opcion--activa' : '')}>
                 <input type="radio" checked={entrega === 'retiro'} onChange={() => setEntrega('retiro')} />
-                <div><b>Retiro en el local · gratis</b><span>Belgrano 93, Banda del Río Salí. Podés mandar a alguien con el código.</span></div>
+                <div><b>Retiro en el local: gratis</b><span>Belgrano 93, Banda del Río Salí. Podés mandar a alguien con el código.</span></div>
               </label>
             </div>
             <p className="nota">
@@ -129,11 +129,11 @@ export default function Carrito() {
             <div className="opciones">
               <label className={'opcion' + (medioPago === 'mp_dinero' ? ' opcion--activa' : '')}>
                 <input type="radio" checked={medioPago === 'mp_dinero'} onChange={() => setMedioPago('mp_dinero')} />
-                <div><b>Mercado Pago · {config.descuentoTransferencia}% de descuento</b><span>Con dinero en cuenta o transferencia dentro de Mercado Pago</span></div>
+                <div><b>Mercado Pago, con {config.descuentoTransferencia}% de descuento</b><span>Con dinero en cuenta o transferencia dentro de Mercado Pago</span></div>
               </label>
               <label className={'opcion' + (medioPago === 'tarjeta' ? ' opcion--activa' : '')}>
                 <input type="radio" checked={medioPago === 'tarjeta'} onChange={() => setMedioPago('tarjeta')} />
-                <div><b>Tarjeta de débito o crédito · precio de lista</b><span>Visa, Mastercard, Cabal, American Express y Naranja</span></div>
+                <div><b>Tarjeta de débito o crédito, precio de lista</b><span>Visa, Mastercard, Cabal, American Express y Naranja</span></div>
               </label>
             </div>
             {medioPago === 'tarjeta' && (

@@ -32,7 +32,7 @@ export default function PagoSimulado() {
   return (
     <section className="contenedor seccion pasarela">
       <div className="caja">
-        <p className="etiqueta">Simulación del pago</p>
+        <p className="estado-pago estado-pago--sim">Esto es una simulación del pago</p>
         <h1>Pagar {pesos(datos.total)}</h1>
         <p className="tenue">{MEDIOS[datos.medioPago]}{datos.cuotas > 1 ? ` · ${datos.cuotas} cuotas` : ''}</p>
         <p className="nota">

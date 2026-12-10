@@ -11,7 +11,7 @@ export default function PedidoConfirmado() {
   return (
     <section className="contenedor seccion confirmado">
       <div className="caja">
-        <p className="etiqueta etiqueta--verde">Pago acreditado</p>
+        <p className="estado-pago">Pago acreditado</p>
         <h1>¡Gracias, {p.cliente.nombre.split(' ')[0]}! Tu pedido es el N.º {p.numero}</h1>
 
         <div className="codigo">
@@ -34,7 +34,7 @@ export default function PedidoConfirmado() {
           <tbody>
             {p.items.map((i) => (
               <tr key={i.productId + i.talle}>
-                <td>{i.cant} × {i.nombre}<br /><span className="tenue chico">{i.colegio} · Talle {i.talle.split(' ')[0]}</span></td>
+                <td>{i.cant} × {i.nombre}<br /><span className="tenue chico">{i.colegio}, talle {i.talle.split(' ')[0]}</span></td>
                 <td className="der">{pesos(i.precio * i.cant)}</td>
               </tr>
             ))}

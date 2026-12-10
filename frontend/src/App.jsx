@@ -56,7 +56,7 @@ export default function App() {
 
   return (
     <>
-      <div className="aviso-demo">Versión de demostración · los pagos son simulados y los precios son de ejemplo</div>
+      <div className="aviso-demo">Versión de demostración: los pagos son simulados y los precios son de ejemplo</div>
       <Header />
       <main>
         <Routes>

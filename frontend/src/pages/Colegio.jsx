@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore, pesos, stockTotal } from '../store'
-import { TIPOS } from '../data/seed'
 import Prenda from '../components/Prenda'
 import TablaTalles from '../components/TablaTalles'
 
@@ -27,10 +26,11 @@ function TarjetaProducto({ p }) {
         {agotado && <span className="sello">Sin stock</span>}
       </div>
       <div className="producto__cuerpo">
-        <p className="producto__tipo">{TIPOS[p.tipo]}</p>
         <h3>{p.nombre}</h3>
         <p className="producto__precio">{pesos(p.precio)}</p>
-        <p className="producto__desc">{pesos(p.precio * (1 - config.descuentoTransferencia / 100))} con dinero en cuenta</p>
+        <p className="producto__desc">{pesos(p.precio * (1 - config.descuentoTransferencia / 100))} pagando con dinero en Mercado Pago</p>
+
+        <p className="producto__paso">{agotado ? 'No hay talles disponibles por ahora.' : 'Elegí el talle:'}</p>
 
         <div className="talles">
           {Object.entries(p.talles).map(([t, s]) => (
@@ -45,16 +45,16 @@ function TarjetaProducto({ p }) {
             </button>
           ))}
         </div>
-        <button className="link chico" onClick={() => setTabla(true)}>Tabla de talles y ayuda</button>
+        <button className="link" onClick={() => setTabla(true)}>¿Qué talle elijo? Ver medidas</button>
 
         {talle && (
           <p className={'stock-info' + (disponible <= 5 ? ' stock-info--poco' : '')}>
-            {disponible > 5 ? 'Disponible' : disponible > 0 ? `Quedan ${disponible}` : 'Ya agregaste todo el stock de este talle'}
+            {disponible > 5 ? `Talle ${talle.split(' ')[0]} disponible` : disponible > 0 ? `Talle ${talle.split(' ')[0]}: quedan ${disponible}` : 'Ya agregaste todas las unidades de este talle'}
           </p>
         )}
 
         <button className="btn btn--negro btn--ancho" disabled={!talle || disponible <= 0} onClick={sumar}>
-          {agotado ? 'Sin stock' : ok ? 'Agregado ✓' : talle ? 'Agregar al carrito' : 'Elegí un talle'}
+          {agotado ? 'Sin stock' : ok ? 'Agregado al carrito' : talle ? 'Agregar al carrito' : 'Primero elegí el talle'}
         </button>
       </div>
       {tabla && <TablaTalles producto={p} onCerrar={() => setTabla(false)} onElegir={(t) => { if (p.talles[t] > 0) setTalle(t); setTabla(false) }} />}
@@ -74,9 +74,9 @@ export default function Colegio() {
     <>
       <section className="cabecera-colegio" style={{ '--c': c.color }}>
         <div className="contenedor">
-          <Link to="/colegios" className="volver">← Colegios</Link>
+          <Link to="/colegios" className="volver">Volver a todos los colegios</Link>
           <h1>{c.nombre}</h1>
-          <p>{c.nivel} · {c.localidad}</p>
+          <p>{c.nivel.replaceAll(' · ', ', ')}. {c.localidad}.</p>
         </div>
       </section>
       <section className="contenedor seccion">
@@ -87,7 +87,7 @@ export default function Colegio() {
       </section>
       {cant > 0 && (
         <Link to="/carrito" className="barra-carrito">
-          Ver carrito ({cant} {cant === 1 ? 'prenda' : 'prendas'}) →
+          Ver mi carrito ({cant} {cant === 1 ? 'prenda' : 'prendas'})
         </Link>
       )}
     </>

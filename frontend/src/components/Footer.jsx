@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="contenedor footer__grid">
         <div>
-          <Logo claro />
+          <Logo />
           <p className="footer__texto">Uniformes escolares de fábrica propia. Negocio familiar con más de 20 años en Banda del Río Salí.</p>
         </div>
         <div>

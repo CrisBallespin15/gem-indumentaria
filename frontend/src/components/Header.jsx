@@ -2,9 +2,10 @@ import { Link, NavLink } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore } from '../store'
 
-export function Logo({ claro }) {
+// Logo con forma de etiqueta de ropa cosida
+export function Logo() {
   return (
-    <span className={'logo' + (claro ? ' logo--claro' : '')}>
+    <span className="logo">
       <b>GEM</b>
       <span>Indumentaria</span>
     </span>
@@ -20,18 +21,18 @@ export default function Header() {
   return (
     <header className="header">
       <div className="contenedor header__fila">
-        <Link to="/" onClick={cerrar} aria-label="Inicio"><Logo /></Link>
-        <nav className={'nav' + (abierto ? ' nav--abierto' : '')}>
+        <Link to="/" onClick={cerrar} aria-label="GEM Indumentaria, inicio"><Logo /></Link>
+        <nav className={'nav' + (abierto ? ' nav--abierto' : '')} aria-label="Principal">
           <NavLink to="/colegios" onClick={cerrar}>Colegios</NavLink>
           <NavLink to="/preguntas" onClick={cerrar}>Preguntas</NavLink>
-          <NavLink to="/visitanos" onClick={cerrar}>Visitanos</NavLink>
+          <NavLink to="/visitanos" onClick={cerrar}>Dónde estamos</NavLink>
         </nav>
         <div className="header__acciones">
           <Link to="/carrito" className="btn-carrito" onClick={cerrar}>
-            Carrito{cant > 0 && <span className="burbuja">{cant}</span>}
+            Carrito{cant > 0 && <span className="burbuja" aria-label={`${cant} prendas`}>{cant}</span>}
           </Link>
-          <button className="hamburguesa" onClick={() => setAbierto(!abierto)} aria-label="Menú">
-            <span /><span /><span />
+          <button className="menu-btn" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
+            {abierto ? 'Cerrar' : 'Menú'}
           </button>
         </div>
       </div>
