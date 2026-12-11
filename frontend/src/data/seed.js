@@ -117,71 +117,87 @@ export const SEED_CONFIG = {
   clave: 'gem2026',
 }
 
-// Historial de ventas de ejemplo (pedidos ya entregados de las últimas semanas), para que
-// el panel y "Lo más vendido" no arranquen vacíos. Generado siempre igual.
-function historial(h) {
-  const nombres = ['Carla Medina', 'Jorge Paz', 'Valeria Soria', 'Diego Ruiz', 'Natalia Gómez', 'Hernán Díaz', 'Paola Herrera', 'Sergio Luna']
-  const zonas = ['Banda del Río Salí', 'Lastenia', 'Alderetes']
-  // cuánto se vende cada tipo de prenda (las chombas y los conjuntos salen más)
-  const peso = { chomba: 6, conjunto: 4, pantalon: 3, pollera: 3, remera: 3, bermuda: 2, medias: 2, campera: 1, camisa: 1 }
-  const bolsa = SEED_PRODUCTOS.flatMap((p) => Array(peso[p.tipo] || 1).fill(p))
-  let r = 11
-  const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280
-  const out = []
-  for (let k = 0; k < 40; k++) {
-    const items = []
-    const n = 1 + Math.floor(rnd() * 3)
-    for (let j = 0; j < n; j++) {
-      const p = bolsa[Math.floor(rnd() * bolsa.length)]
-      const talles = Object.keys(p.talles)
-      if (items.some((i) => i.productId === p.id)) continue
-      items.push({ productId: p.id, nombre: p.nombre, colegio: SEED_COLEGIOS.find((c) => c.id === p.colegio).nombre, talle: talles[Math.floor(rnd() * talles.length)], cant: 1 + Math.floor(rnd() * 2), precio: p.precio })
-    }
-    const subtotal = items.reduce((a, i) => a + i.precio * i.cant, 0)
-    const mp = rnd() < 0.6, envio = rnd() < 0.5
-    const descuento = mp ? Math.round(subtotal * 0.1) : 0
-    const letras = 'ABCDEFGHJKLMNPRSTUVWXYZ'
-    out.push({
-      numero: 960 + k, codigo: letras[k % letras.length] + letras[(k * 7) % letras.length] + String(10 + ((k * 37) % 90)),
-      fecha: h(24 * (40 - k) * 0.5 + 30), estado: 'entregado', entrega: envio ? 'envio' : 'retiro', medioPago: mp ? 'mp_dinero' : 'tarjeta', cuotas: 1,
-      cliente: { nombre: nombres[k % nombres.length], celular: `381 555-0${String(200 + k)}`, direccion: envio ? `Calle ${10 + k} n.º ${100 + k * 3}` : '', localidad: zonas[k % zonas.length] },
-      items, subtotal, descuento, envio: envio ? 1500 : 0, total: subtotal - descuento + (envio ? 1500 : 0),
-    })
+// Pedidos de ejemplo de los últimos 30 días, para que el panel y el resumen tengan datos.
+// Siempre se generan iguales (generador pseudoaleatorio con semilla fija).
+function generador(semilla) {
+  let a = semilla
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  return out
 }
 
-// Algunos pedidos para que el panel no arranque vacío
+const NOMBRES = ['Lucía', 'Marcos', 'Romina', 'Carla', 'Diego', 'Silvia', 'Gabriela', 'Jorge', 'Natalia', 'Patricia', 'Ramón', 'Mónica', 'Verónica', 'Hugo', 'Claudia', 'Sergio', 'Andrea', 'Rosa', 'Daniel', 'Mariela']
+const APELLIDOS = ['Fernández', 'Rufino', 'Juárez', 'Paz', 'Medina', 'Albornoz', 'Herrera', 'Díaz', 'Costilla', 'Ledesma', 'Robles', 'Gómez', 'Acosta', 'Villagra', 'Soria', 'Ibáñez']
+const CALLES = ['Av. Independencia', 'Belgrano', 'San Martín', 'Pasaje Colón', 'Sarmiento', 'Rivadavia', 'Mitre', '25 de Mayo']
+const LETRAS = 'ABCDEFGHJKLMNPRSTUVWXYZ'
+const PESO = { chomba: 6, conjunto: 4, pantalon: 3, pollera: 3, remera: 3, bermuda: 2, medias: 2, campera: 1, camisa: 1 }
+
 export function seedPedidos() {
-  const hoy = new Date()
-  const h = (horas) => new Date(hoy.getTime() - horas * 3600e3).toISOString()
-  return [
-    ...historial(h),
-    {
-      numero: 1001, codigo: 'KR27', fecha: h(26), estado: 'entregado', entrega: 'envio', medioPago: 'mp_dinero', cuotas: 1,
-      cliente: { nombre: 'Lucía Fernández', celular: '381 555-0142', direccion: 'Av. Independencia 450', localidad: 'Banda del Río Salí' },
-      items: [
-        { productId: 'p13', nombre: 'Chomba blanca con escudo', colegio: 'Colegio Nuestra Señora del Valle', talle: '10', cant: 2, precio: 24500 },
-        { productId: 'p14', nombre: 'Bermuda verde', colegio: 'Colegio Nuestra Señora del Valle', talle: '10', cant: 1, precio: 22000 },
-      ],
-      subtotal: 71000, descuento: 7100, envio: 1500, total: 65400,
-    },
-    {
-      numero: 1002, codigo: 'TB58', fecha: h(5), estado: 'pagado', entrega: 'retiro', medioPago: 'tarjeta', cuotas: 3,
-      cliente: { nombre: 'Marcos Rufino', celular: '381 555-0198', direccion: '', localidad: 'Los Ralos' },
-      items: [
-        { productId: 'p9', nombre: 'Chomba bordó con escudo (1.º grado a 6.º año)', colegio: 'Colegio Inmaculada Concepción', talle: '14', cant: 1, precio: 24500 },
-        { productId: 'p10', nombre: 'Pantalón gris', colegio: 'Colegio Inmaculada Concepción', talle: '14', cant: 1, precio: 29000 },
-      ],
-      subtotal: 53500, descuento: 0, envio: 0, total: 53500,
-    },
-    {
-      numero: 1003, codigo: 'HM41', fecha: h(2), estado: 'pagado', entrega: 'envio', medioPago: 'mp_dinero', cuotas: 1,
-      cliente: { nombre: 'Romina Juárez', celular: '381 555-0110', direccion: 'Pasaje Colón 112', localidad: 'Lastenia' },
-      items: [
-        { productId: 'p4', nombre: 'Conjunto de educación física', colegio: 'Escuela de Comercio', talle: 'M', cant: 1, precio: 46000 },
-      ],
-      subtotal: 46000, descuento: 4600, envio: 1500, total: 42900,
-    },
-  ]
+  const r = generador(20261210)
+  const elegir = (l) => l[Math.floor(r() * l.length)]
+  const ahora = new Date()
+  const pedidos = []
+  const usados = new Set()
+
+  for (let dia = 29; dia >= 0; dia--) {
+    // las ventas crecen a medida que se acerca el inicio de clases
+    const cantidad = Math.floor(r() * 3) + (dia < 10 ? 3 : dia < 20 ? 2 : 1)
+    for (let k = 0; k < cantidad; k++) {
+      const f = new Date(ahora)
+      f.setDate(f.getDate() - dia)
+      f.setHours(9 + Math.floor(r() * 13), Math.floor(r() * 60), 0, 0)
+      if (f > ahora) continue
+      if (f.getDay() === 0) continue // domingo no se vende
+
+      const items = []
+      const n = 1 + Math.floor(r() * 3)
+      const colegio = elegir(SEED_COLEGIOS)
+      // las chombas y los conjuntos salen más que el resto
+      const prendas = SEED_PRODUCTOS.filter((p) => p.colegio === colegio.id).flatMap((p) => Array(PESO[p.tipo] || 1).fill(p))
+      for (let j = 0; j < n; j++) {
+        const p = elegir(prendas)
+        const talle = elegir(Object.keys(p.talles))
+        const ya = items.find((x) => x.productId === p.id && x.talle === talle)
+        if (ya) { ya.cant++; continue }
+        items.push({ productId: p.id, nombre: p.nombre, colegio: colegio.nombre, talle, cant: 1 + (r() < 0.2 ? 1 : 0), precio: p.precio })
+      }
+
+      const medioPago = r() < 0.6 ? 'mp_dinero' : 'tarjeta'
+      const entrega = r() < 0.55 ? 'envio' : 'retiro'
+      const subtotal = items.reduce((a, i) => a + i.precio * i.cant, 0)
+      const descuento = medioPago === 'mp_dinero' ? Math.round(subtotal * 0.1) : 0
+      const envio = entrega === 'envio' ? 1500 : 0
+
+      // estado según la antigüedad del pedido
+      const horas = (ahora - f) / 3600e3
+      let estado = 'entregado'
+      if (horas < 30) estado = r() < 0.5 ? 'pagado' : 'preparado'
+      if (horas < 12) estado = 'pagado'
+      if (horas > 30 && r() < 0.05) estado = 'cancelado'
+
+      let codigo
+      do { codigo = elegir(LETRAS) + elegir(LETRAS) + String(10 + Math.floor(r() * 90)) } while (usados.has(codigo))
+      usados.add(codigo)
+
+      pedidos.push({
+        codigo, fecha: f.toISOString(), estado, entrega, medioPago,
+        cuotas: medioPago === 'tarjeta' ? elegir([1, 1, 3, 6]) : 1,
+        cliente: {
+          nombre: `${elegir(NOMBRES)} ${elegir(APELLIDOS)}`,
+          celular: `381 ${500 + Math.floor(r() * 400)}-${String(Math.floor(r() * 10000)).padStart(4, '0')}`,
+          direccion: entrega === 'envio' ? `${elegir(CALLES)} ${100 + Math.floor(r() * 900)}` : '',
+          localidad: entrega === 'envio' ? elegir(SEED_CONFIG.zonasEnvio) : '',
+        },
+        items, subtotal, descuento, envio, total: subtotal - descuento + envio,
+        ...(estado === 'entregado' ? { entregadoEn: new Date(f.getTime() + 22 * 3600e3).toISOString() } : {}),
+      })
+    }
+  }
+
+  pedidos.sort((a, b) => a.fecha.localeCompare(b.fecha))
+  pedidos.forEach((p, i) => { p.numero = 1001 + i })
+  return pedidos.reverse() // el más nuevo primero
 }

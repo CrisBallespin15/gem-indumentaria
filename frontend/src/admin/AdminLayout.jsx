@@ -13,6 +13,7 @@ export default function AdminLayout() {
         <Logo claro />
         <nav>
           <NavLink to="/admin" end>Pedidos {aPreparar > 0 && <span className="burbuja">{aPreparar}</span>}</NavLink>
+          <NavLink to="/admin/resumen">Resumen de ventas</NavLink>
           <NavLink to="/admin/productos">Colegios y productos</NavLink>
           <NavLink to="/admin/stock">Stock y reposición {bajos > 0 && <span className="burbuja burbuja--amarilla">{bajos}</span>}</NavLink>
           <NavLink to="/admin/config">Configuración</NavLink>

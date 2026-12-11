@@ -19,6 +19,9 @@ import Stock from './admin/Stock'
 import Config from './admin/Config'
 import Ticket from './admin/Ticket'
 import Reposicion from './admin/Reposicion'
+import Preparacion from './admin/Preparacion'
+import Resumen from './admin/Resumen'
+import Seguimiento from './pages/Seguimiento'
 import { useStore } from './store'
 
 function Protegido({ children }) {
@@ -36,6 +39,7 @@ export default function App() {
       <Routes>
         <Route path="/imprimir/ticket/:numeros" element={<Protegido><Ticket /></Protegido>} />
         <Route path="/imprimir/reposicion" element={<Protegido><Reposicion /></Protegido>} />
+        <Route path="/imprimir/preparacion" element={<Protegido><Preparacion /></Protegido>} />
       </Routes>
     )
   }
@@ -46,6 +50,7 @@ export default function App() {
         <Route path="/admin/login" element={<Login />} />
         <Route path="/admin" element={<Protegido><AdminLayout /></Protegido>}>
           <Route index element={<Pedidos />} />
+          <Route path="resumen" element={<Resumen />} />
           <Route path="productos" element={<Productos />} />
           <Route path="stock" element={<Stock />} />
           <Route path="config" element={<Config />} />
@@ -66,6 +71,7 @@ export default function App() {
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/pago" element={<PagoSimulado />} />
           <Route path="/pedido/:numero" element={<PedidoConfirmado />} />
+          <Route path="/seguimiento" element={<Seguimiento />} />
           <Route path="/preguntas" element={<Preguntas />} />
           <Route path="/visitanos" element={<Visitanos />} />
           <Route path="/legales" element={<Legales />} />

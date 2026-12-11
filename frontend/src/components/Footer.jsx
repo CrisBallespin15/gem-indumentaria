@@ -18,6 +18,7 @@ export default function Footer() {
         <div>
           <h4>Tienda</h4>
           <p><Link to="/colegios">Colegios</Link></p>
+          <p><Link to="/seguimiento">Seguí tu pedido</Link></p>
           <p><Link to="/preguntas">Preguntas frecuentes</Link></p>
           <p><Link to="/legales#cambios">Cambios</Link></p>
           <p><Link to="/legales">Términos y privacidad</Link></p>

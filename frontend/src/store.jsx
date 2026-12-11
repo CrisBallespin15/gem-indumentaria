@@ -3,7 +3,7 @@ import { SEED_COLEGIOS, SEED_PRODUCTOS, SEED_CONFIG, seedPedidos } from './data/
 
 // En la demo todo se guarda en el navegador (localStorage).
 // En la versión final esto lo maneja el backend (Node + Express + MongoDB).
-const KEY = 'gem-demo-v4'
+const KEY = 'gem-demo-v5'
 
 function cargar() {
   try {

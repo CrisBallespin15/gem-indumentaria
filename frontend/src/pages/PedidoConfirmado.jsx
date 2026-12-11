@@ -44,8 +44,11 @@ export default function PedidoConfirmado() {
           </tbody>
         </table>
         <p className="tenue chico">{MEDIOS[p.medioPago]}{p.cuotas > 1 ? ` · ${p.cuotas} cuotas` : ''}</p>
-        <p className="tenue chico">Sacale una captura a esta pantalla para tener el código a mano.</p>
-        <Link to="/colegios" className="btn btn--borde">Seguir comprando</Link>
+        <p className="tenue chico">Sacale una captura a esta pantalla para tener el código a mano. Para ver en qué paso está tu pedido, entrá a "Mi pedido" con el número {p.numero} y tu celular.</p>
+        <div className="botones-fila">
+          <Link to={`/seguimiento?n=${p.numero}`} className="btn btn--negro">Seguir mi pedido</Link>
+          <Link to="/colegios" className="btn btn--borde">Seguir comprando</Link>
+        </div>
       </div>
     </section>
   )

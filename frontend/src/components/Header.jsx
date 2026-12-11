@@ -22,6 +22,7 @@ export default function Header() {
         <Link to="/" onClick={cerrar} className="marca" aria-label="GEM Indumentaria, inicio"><Logo /><span className="marca__sub">Uniformes escolares<br />Banda del Río Salí</span></Link>
         <nav className={'nav' + (abierto ? ' nav--abierto' : '')} aria-label="Principal">
           <NavLink to="/colegios" onClick={cerrar}>Colegios</NavLink>
+          <NavLink to="/seguimiento" onClick={cerrar}>Mi pedido</NavLink>
           <NavLink to="/preguntas" onClick={cerrar}>Preguntas</NavLink>
           <NavLink to="/visitanos" onClick={cerrar}>Dónde estamos</NavLink>
         </nav>

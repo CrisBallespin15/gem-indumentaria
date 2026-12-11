@@ -60,9 +60,15 @@ export default function Pedidos() {
       <div className="admin__cabeza">
         <h1>Pedidos</h1>
         {aPreparar.length > 0 && (
-          <Link className="btn btn--rojo" to={`/imprimir/ticket/${aPreparar.map((p) => p.numero).join(',')}`} target="_blank">
-            Imprimir los {aPreparar.length} tickets a preparar
-          </Link>
+          <div className="botones-fila botones-fila--sin-margen">
+            <Link className="btn btn--rojo" to="/imprimir/preparacion" target="_blank">Lista de preparación</Link>
+            <Link className="btn btn--negro" to={`/imprimir/ticket/${aPreparar.map((p) => p.numero).join(',')}`} target="_blank">
+              Imprimir {aPreparar.length} tickets
+            </Link>
+            <button className="btn btn--borde" onClick={() => { if (confirm(`¿Marcar los ${aPreparar.length} pedidos como preparados?`)) aPreparar.forEach((p) => cambiarEstado(p.numero, 'preparado')) }}>
+              Marcar todos como preparados
+            </button>
+          </div>
         )}
       </div>
 
