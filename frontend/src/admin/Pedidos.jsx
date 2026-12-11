@@ -27,7 +27,8 @@ function VerificarCodigo() {
 
   return (
     <div className="caja verificar">
-      <h2 className="caja__titulo">Verificar código de entrega / retiro</h2>
+      <h2 className="caja__titulo">Buscar por código</h2>
+      <p className="tenue chico">Si alguien viene a retirar y no sabés el número de pedido, escribí el código que te dice.</p>
       <form onSubmit={verificar} className="verificar__form">
         <input value={codigo} onChange={(e) => { setCodigo(e.target.value); setRes(null) }} placeholder="Ej: AJ74" maxLength={6} />
         <button className="btn btn--negro">Verificar</button>
@@ -106,17 +107,66 @@ export default function Pedidos() {
   )
 }
 
+// Entregar un pedido desde su propia fila, sin copiar códigos.
+// Retiro: se pide el código a quien retira y se controla contra este pedido.
+// Envío: el cadete ya controló el código con el cliente, así que alcanza con confirmar.
+function Entrega({ p, cambiarEstado }) {
+  const [codigo, setCodigo] = useState('')
+  const [error, setError] = useState('')
+
+  if (p.entrega === 'envio') {
+    return (
+      <div className="entrega">
+        <b>¿El cadete ya lo entregó?</b>
+        <p className="tenue chico">El cadete le pidió el código {p.codigo} al cliente al entregar.</p>
+        <button className="btn btn--rojo" onClick={() => cambiarEstado(p.numero, 'entregado')}>Marcar como entregado</button>
+      </div>
+    )
+  }
+
+  function confirmar(e) {
+    e.preventDefault()
+    if (codigo.trim().toUpperCase().replace(/\s/g, '') === p.codigo) cambiarEstado(p.numero, 'entregado')
+    else setError('El código no coincide. No entregues el pedido.')
+  }
+
+  return (
+    <form className="entrega" onSubmit={confirmar}>
+      <label htmlFor={`cod-${p.numero}`}><b>Pedile el código a quien retira</b></label>
+      <div className="entrega__fila">
+        <input id={`cod-${p.numero}`} value={codigo} maxLength={4} autoFocus autoComplete="off" placeholder="AB12"
+          onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setError('') }} />
+        <button className="btn btn--rojo" disabled={codigo.trim().length < 4}>Entregar</button>
+      </div>
+      {error && <p className="error">{error}</p>}
+    </form>
+  )
+}
+
+function Copiar({ texto }) {
+  const [ok, setOk] = useState(false)
+  async function copiar(e) {
+    e.stopPropagation()
+    try { await navigator.clipboard.writeText(texto); setOk(true); setTimeout(() => setOk(false), 1500) } catch { /* sin permiso */ }
+  }
+  return <button type="button" className="btn-copiar" onClick={copiar} aria-label={`Copiar código ${texto}`}>{ok ? 'Copiado ✓' : 'Copiar'}</button>
+}
+
 function FilaPedido({ p, abierto, onToggle, cambiarEstado, horaCorte }) {
+  const pendiente = ['pagado', 'preparado'].includes(p.estado)
   return (
     <>
       <tr className={'fila-pedido' + (abierto ? ' fila-pedido--abierta' : '')} onClick={onToggle}>
         <td><b>{p.numero}</b></td>
         <td>{fechaCorta(p.fecha)}</td>
         <td>{p.cliente.nombre}<br /><span className="tenue chico">{p.cliente.celular}</span></td>
-        <td>{p.entrega === 'envio' ? `Envío · ${p.cliente.localidad}` : 'Retiro en local'}</td>
+        <td>{p.entrega === 'envio' ? `Envío, ${p.cliente.localidad}` : 'Retiro en local'}</td>
         <td className="der">{pesos(p.total)}</td>
         <td><span className={'estado estado--' + p.estado}>{ESTADOS[p.estado]}</span></td>
-        <td className="der">{abierto ? '▴' : '▾'}</td>
+        <td className="der nowrap">
+          {p.estado === 'preparado' && !abierto && <button className="btn btn--chico btn--rojo" onClick={(e) => { e.stopPropagation(); onToggle() }}>Entregar</button>}
+          {' '}{abierto ? '▴' : '▾'}
+        </td>
       </tr>
       {abierto && (
         <tr className="detalle">
@@ -126,14 +176,16 @@ function FilaPedido({ p, abierto, onToggle, cambiarEstado, horaCorte }) {
                 <h4>Prendas</h4>
                 <ul className="lista-items">
                   {p.items.map((i) => (
-                    <li key={i.productId + i.talle}><b>{i.cant} ×</b> {i.nombre} — <b>Talle {i.talle.split(' ')[0]}</b><br /><span className="tenue chico">{i.colegio}</span></li>
+                    <li key={i.productId + i.talle}><b>{i.cant} ×</b> {i.nombre}, <b>talle {i.talle.split(' ')[0]}</b><br /><span className="tenue chico">{i.colegio}</span></li>
                   ))}
                 </ul>
+                {pendiente && <Entrega key={p.numero} p={p} cambiarEstado={cambiarEstado} />}
+                {p.estado === 'entregado' && <p className="nota nota--ok">Entregado{p.entregadoEn ? ` el ${fechaCorta(p.entregadoEn)}` : ''}.</p>}
               </div>
               <div>
                 <h4>Datos</h4>
-                <p>Código: <b className="mono">{p.codigo}</b></p>
-                <p>{MEDIOS[p.medioPago]}{p.cuotas > 1 ? ` · ${p.cuotas} cuotas` : ''}</p>
+                <p className="codigo-fila">Código: <b className="mono">{p.codigo}</b> <Copiar texto={p.codigo} /></p>
+                <p>{MEDIOS[p.medioPago]}{p.cuotas > 1 ? `, ${p.cuotas} cuotas` : ''}</p>
                 {p.entrega === 'envio' && <p>{p.cliente.direccion}, {p.cliente.localidad}</p>}
                 <p>{p.entrega === 'envio' ? 'Entregar' : 'Retira'} el {fechaLarga(fechaEntrega(p.fecha, horaCorte))}</p>
               </div>
@@ -142,7 +194,7 @@ function FilaPedido({ p, abierto, onToggle, cambiarEstado, horaCorte }) {
                 {p.estado === 'pagado' && <button className="btn btn--borde" onClick={() => cambiarEstado(p.numero, 'preparado')}>Marcar preparado</button>}
                 <button className="btn btn--borde" disabled title="Se conecta con ARCA en la versión final">Emitir factura ARCA</button>
                 <a className="btn btn--borde" href={`https://wa.me/549${p.cliente.celular.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp al cliente</a>
-                {['pagado', 'preparado'].includes(p.estado) && (
+                {pendiente && (
                   <button className="link rojo" onClick={() => { if (confirm(`¿Cancelar el pedido ${p.numero}? El stock vuelve a la tienda.`)) cambiarEstado(p.numero, 'cancelado') }}>
                     Cancelar pedido
                   </button>

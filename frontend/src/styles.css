@@ -695,3 +695,13 @@ p { line-height: 1.6; margin: 0 0 .9em; }
 
 /* en el carrusel, la etiqueta del tipo no se pisa con el puesto de ventas */
 .mini-prenda .colgante { max-width: calc(100% - 104px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* entregar desde la fila del pedido */
+.entrega { margin-top: 18px; padding: 16px; background: #fff; border: 2px solid var(--tinta); border-radius: 10px; display: grid; gap: 10px; max-width: 420px; }
+.entrega p { margin: 0; }
+.entrega__fila { display: flex; gap: 10px; }
+.entrega input { width: 150px; min-height: 52px; padding: 8px 12px; border: 2px solid var(--linea); border-radius: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 1.4rem; letter-spacing: 5px; text-transform: uppercase; }
+.entrega input:focus { outline: none; border-color: var(--rojo); }
+.codigo-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-copiar { border: 1.5px solid var(--linea); background: #fff; border-radius: 6px; padding: 3px 10px; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.btn-copiar:hover { border-color: var(--tinta); }
