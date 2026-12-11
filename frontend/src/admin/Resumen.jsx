@@ -26,11 +26,11 @@ function Variacion({ actual, anterior, etiqueta }) {
 function Ranking({ filas, formato = (v) => v }) {
   const max = Math.max(1, ...filas.map((f) => f.valor))
   return (
-    <ol className="ranking">
+    <ol className="top-lista">
       {filas.map((f) => (
         <li key={f.nombre}>
-          <div className="ranking__texto"><span>{f.nombre}</span>{f.detalle && <small>{f.detalle}</small>}</div>
-          <div className="ranking__barra"><span style={{ width: `${(f.valor / max) * 100}%` }} /></div>
+          <div className="top-lista__texto"><span>{f.nombre}</span>{f.detalle && <small>{f.detalle}</small>}</div>
+          <div className="top-lista__barra"><span style={{ width: `${(f.valor / max) * 100}%` }} /></div>
           <b>{formato(f.valor)}</b>
         </li>
       ))}
