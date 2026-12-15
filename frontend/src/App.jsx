@@ -24,7 +24,6 @@ import Resumen from './admin/Resumen'
 import InicioAdmin from './admin/Inicio'
 import Entregar from './admin/Entregar'
 import Seguimiento from './pages/Seguimiento'
-import Nuevo from './pages/Nuevo'
 import { useStore, pesos } from './store'
 import { useRevelar, BotonArriba } from './components/Movimiento'
 
@@ -55,9 +54,6 @@ export default function App() {
       </Routes>
     )
   }
-
-  // Versión de prueba del rediseño: página propia, sin el encabezado ni el pie de la tienda
-  if (pathname.startsWith('/nuevo')) return <Nuevo />
 
   if (pathname.startsWith('/admin')) {
     return (
