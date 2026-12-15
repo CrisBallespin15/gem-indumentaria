@@ -705,3 +705,235 @@ p { line-height: 1.6; margin: 0 0 .9em; }
 .codigo-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .btn-copiar { border: 1.5px solid var(--linea); background: #fff; border-radius: 6px; padding: 3px 10px; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .btn-copiar:hover { border-color: var(--tinta); }
+
+/* =====================================================================
+   Movimiento y terminaciones
+   Animaciones suaves (sin rebotes bruscos), siempre cortas y con una sola
+   curva para toda la página. Con "reducir movimiento" no se anima nada.
+   ===================================================================== */
+:root {
+  --suave: cubic-bezier(.22, 1, .36, 1);   /* sale rápido y frena despacio */
+  --medio: cubic-bezier(.65, 0, .35, 1);
+  --sombra-1: 0 1px 2px rgba(31, 20, 22, .05), 0 10px 28px -14px rgba(31, 20, 22, .18);
+  --sombra-2: 0 2px 6px rgba(31, 20, 22, .06), 0 26px 48px -18px rgba(31, 20, 22, .32);
+  interpolate-size: allow-keywords;
+}
+::selection { background: var(--rojo); color: #fff; }
+
+/* ---------- aparición al scrollear ---------- */
+.rev {
+  opacity: 0; translate: 0 26px;
+  transition: opacity .8s var(--suave), translate .9s var(--suave);
+  transition-delay: var(--rev-espera, 0ms);
+}
+.rev.rev--in { opacity: 1; translate: none; }
+
+/* ---------- cambio de página ---------- */
+.pagina { animation: entrar-pagina .55s var(--suave) both; }
+@keyframes entrar-pagina { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: none; } }
+
+/* ---------- encabezado ---------- */
+.header { transition: background .3s, box-shadow .35s var(--suave), border-color .3s; }
+.header__fila { transition: min-height .35s var(--suave); }
+.header .logo { transition: height .35s var(--suave); }
+.header--bajo {
+  background: color-mix(in srgb, var(--fondo) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+  border-color: transparent; box-shadow: 0 10px 30px -18px rgba(31, 20, 22, .35);
+}
+.header--bajo .header__fila { min-height: 66px; }
+.header--bajo .logo { height: 50px; }
+.nav a { position: relative; transition: background .25s, color .25s; }
+.btn-carrito, .menu-btn { transition: background .2s, transform .25s var(--suave), border-color .2s; }
+.btn-carrito:active, .menu-btn:active { transform: scale(.96); }
+.burbuja { animation: latido .55s var(--suave); }
+@keyframes latido { 0% { transform: scale(.4); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.nav--abierto { animation: bajar-menu .35s var(--suave); }
+@keyframes bajar-menu { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: none; } }
+
+/* barra de progreso de lectura */
+.progreso { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
+.progreso span {
+  display: block; height: 100%; transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--rojo), #e2402a 60%, var(--amarillo));
+  border-radius: 0 3px 3px 0; box-shadow: 0 0 10px rgba(200, 16, 46, .35);
+}
+
+/* ---------- botones ---------- */
+.btn { position: relative; overflow: hidden; transition: background .25s, color .25s, border-color .25s, transform .25s var(--suave), box-shadow .3s var(--suave); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn--rojo { box-shadow: 0 8px 20px -10px rgba(200, 16, 46, .7); }
+.btn--rojo:hover:not(:disabled) { box-shadow: 0 12px 26px -10px rgba(200, 16, 46, .75); }
+/* brillo que cruza el botón rojo al pasar el mouse */
+.btn--rojo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%);
+  transform: translateX(-110%); transition: transform .8s var(--suave);
+}
+.btn--rojo:hover:not(:disabled)::after, .producto--clic:hover .btn--rojo::after { transform: translateX(110%); }
+.btn--ok { animation: confirmado .5s var(--suave); }
+@keyframes confirmado { 0% { transform: scale(.96); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+/* ---------- inicio: portada ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero__luz {
+  position: absolute; inset: -30%; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(226, 64, 42, .32), transparent 34%),
+    radial-gradient(circle at 75% 70%, rgba(242, 183, 5, .14), transparent 30%);
+  animation: luz 18s var(--medio) infinite alternate;
+}
+@keyframes luz { from { transform: translate(-4%, -3%) rotate(0deg); } to { transform: translate(5%, 4%) rotate(8deg); } }
+.hero::after { /* trama de tela muy suave */
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 8px);
+}
+.hero__grid { position: relative; z-index: 1; }
+.hero__sello {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px !important;
+  font-size: .9rem !important; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #ffd9de !important;
+  padding: 7px 14px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(255, 255, 255, .06);
+}
+.hero__sello::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 0 4px rgba(242, 183, 5, .25); }
+.hero__texto > * { animation: subir .9s var(--suave) both; }
+.hero__texto > :nth-child(1) { animation-delay: .05s; }
+.hero__texto > :nth-child(2) { animation-delay: .15s; }
+.hero__texto > :nth-child(3) { animation-delay: .28s; }
+.hero .buscador { animation: subir 1s var(--suave) .35s both; }
+@keyframes subir { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: none; } }
+.subrayado { background-size: 0 5px; animation: subrayar 1s var(--suave) .9s forwards; }
+@keyframes subrayar { to { background-size: 100% 5px; } }
+.chip-colegio { transition: border-color .2s, background .2s, transform .3s var(--suave), box-shadow .3s; }
+.chip-colegio:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -10px rgba(31, 20, 22, .35); }
+.chip-colegio .punto { transition: transform .3s var(--suave); }
+.chip-colegio:hover .punto { transform: scale(1.35); }
+.buscador input { transition: border-color .2s, box-shadow .3s; }
+
+/* ---------- franja de datos ---------- */
+.datos__item { display: flex; gap: 14px; align-items: flex-start; }
+.datos__icono {
+  flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+  background: #fdeced; color: var(--rojo); transition: transform .5s var(--suave), background .3s, color .3s;
+}
+.datos__item:hover .datos__icono { transform: rotate(-6deg) scale(1.06); background: var(--rojo); color: #fff; }
+.datos b { font-variant-numeric: tabular-nums; }
+
+/* ---------- lista de colegios ---------- */
+.lista-col { box-shadow: var(--sombra-1); border-radius: 14px; }
+.fila-col {
+  position: relative; background: linear-gradient(90deg, var(--fondo), var(--fondo)) 0 0 / 0 100% no-repeat #fff;
+  transition: background-size .5s var(--suave);
+}
+.fila-col:hover { background-size: 100% 100%; }
+.fila-col::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--rojo); transform: scaleY(0); transition: transform .4s var(--suave); }
+.fila-col:hover::before { transform: scaleY(1); }
+.fila-col svg { transition: transform .5s var(--suave); }
+.fila-col:hover svg { transform: scale(1.08) rotate(-4deg); }
+.fila-col__ver span { display: inline-block; transition: transform .4s var(--suave); }
+.fila-col:hover .fila-col__ver span { margin-left: 0; transform: translateX(6px); }
+
+/* ---------- cómo comprar ---------- */
+.pasos { position: relative; }
+.pasos li { position: relative; z-index: 1; }
+.pasos li::before { box-shadow: 0 0 0 6px var(--arena); transition: transform .5s var(--suave); }
+.pasos li:hover::before { transform: scale(1.1); }
+@media (min-width: 961px) {
+  .pasos::before {
+    content: ''; position: absolute; left: 22px; right: 12%; top: 21px; height: 2px; z-index: 0;
+    background: repeating-linear-gradient(90deg, var(--rojo) 0 8px, transparent 8px 14px);
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.6s var(--suave) .3s;
+  }
+  .pasos:has(li.rev--in)::before, .pasos:not(:has(li.rev))::before { transform: scaleX(1); }
+}
+
+/* ---------- tarjetas de prendas ---------- */
+.producto, .mini-prenda { transition: transform .5s var(--suave), box-shadow .5s var(--suave), opacity .8s var(--suave), translate .9s var(--suave); box-shadow: var(--sombra-1); }
+.producto--clic:hover, .mini-prenda:hover { transform: translateY(-6px); box-shadow: var(--sombra-2); }
+.producto--clic:active { transform: translateY(-2px) scale(.99); }
+.escenario > svg, .escenario > img { transition: transform .8s var(--suave); transform-origin: 50% 10%; }
+.producto--clic:hover .escenario > svg, .mini-prenda:hover .escenario > svg,
+.producto--clic:hover .escenario > img, .mini-prenda:hover .escenario > img { transform: translateY(-6px) rotate(-2.5deg) scale(1.04); }
+.colgante { transition: transform .5s var(--suave); transform-origin: 0 50%; }
+.producto--clic:hover .colgante { transform: rotate(-3deg); }
+.carrusel__flechas button { transition: background .25s, color .25s, transform .3s var(--suave), opacity .3s; }
+.carrusel__flechas button:active:not(:disabled) { transform: scale(.92); }
+
+/* "¿Para quién es?" y talles */
+.para__opciones button { transition: background .25s, color .25s, border-color .25s, transform .3s var(--suave); }
+.para__opciones button:active { transform: scale(.97); }
+.grilla-productos { animation: entrar-pagina .5s var(--suave); }
+.talle { transition: border-color .2s, background .25s, color .25s, transform .3s var(--suave); }
+.talle:active:not(:disabled) { transform: scale(.94); }
+.talle--activo { animation: latido .45s var(--suave); }
+.ficha__estado { animation: subir .45s var(--suave); }
+
+/* ---------- ficha de la prenda (ventana) ---------- */
+.modal-fondo { animation: oscurecer .3s ease both; }
+@keyframes oscurecer { from { background: rgba(0, 0, 0, 0); } }
+.ficha, .modal { animation: abrir .55s var(--suave) both; }
+@keyframes abrir { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: none; } }
+.ficha__cerrar, .modal__cerrar { transition: transform .35s var(--suave), background .25s; }
+.ficha__cerrar:hover, .modal__cerrar:hover { transform: rotate(90deg); }
+.ficha__info > .ficha__scroll > * { animation: subir .6s var(--suave) both; }
+.ficha__info > .ficha__scroll > :nth-child(2) { animation-delay: .05s; }
+.ficha__info > .ficha__scroll > :nth-child(3) { animation-delay: .1s; }
+.ficha__info > .ficha__scroll > :nth-child(4) { animation-delay: .15s; }
+.ficha__info > .ficha__scroll > :nth-child(n+5) { animation-delay: .2s; }
+@media (max-width: 760px) {
+  .ficha { animation-name: subir-hoja; animation-duration: .5s; }
+  @keyframes subir-hoja { from { transform: translateY(100%); } to { transform: none; } }
+}
+
+/* ---------- carrito flotante (celular) ---------- */
+.barra-carrito {
+  position: fixed; z-index: 30; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); translate: -50% 0;
+  display: none; align-items: center; gap: 12px; width: min(440px, calc(100% - 32px)); margin: 0;
+  padding: 10px 12px 10px 10px; border-radius: 999px; background: var(--tinta); color: #fff; text-decoration: none;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .55); animation: aparecer-barra .55s var(--suave) both;
+}
+.barra-carrito__cant { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 999px; background: var(--rojo); font-weight: 800; animation: latido .55s var(--suave); }
+.barra-carrito__txt { flex: 1; font-weight: 700; font-size: 1.05rem; }
+.barra-carrito b { font-size: 1.1rem; padding-right: 10px; }
+.barra-carrito b::after { content: ' →'; display: inline-block; transition: transform .35s var(--suave); }
+.barra-carrito:hover b::after { transform: translateX(4px); }
+@keyframes aparecer-barra { from { opacity: 0; translate: -50% 120%; } to { opacity: 1; translate: -50% 0; } }
+@media (max-width: 960px) {
+  .barra-carrito { display: flex; }
+  .footer { padding-bottom: 76px; }
+}
+
+/* ---------- volver arriba ---------- */
+.arriba {
+  position: fixed; z-index: 29; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: #fff; color: var(--tinta); box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .4), 0 0 0 1px rgba(0, 0, 0, .06);
+  opacity: 0; translate: 0 16px; pointer-events: none;
+  transition: opacity .35s var(--suave), translate .45s var(--suave), background .25s, color .25s, bottom .4s var(--suave);
+}
+.arriba--visible { opacity: 1; translate: none; pointer-events: auto; }
+.arriba:hover { background: var(--rojo); color: #fff; }
+@media (max-width: 960px) { .arriba--alto { bottom: calc(86px + env(safe-area-inset-bottom)); } }
+
+/* ---------- preguntas frecuentes: abren deslizando ---------- */
+.faq summary { transition: color .2s; }
+.faq summary:hover { color: var(--rojo); }
+.faq summary::after { transition: transform .4s var(--suave); }
+.faq details[open] summary::after { content: '+'; transform: rotate(45deg); }
+.faq details::details-content { block-size: 0; overflow: clip; transition: block-size .45s var(--suave), content-visibility .45s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+
+/* ---------- cajas, código y seguimiento ---------- */
+.caja { transition: box-shadow .4s var(--suave), opacity .8s var(--suave), translate .9s var(--suave); }
+.codigo b { animation: latido .7s var(--suave) .3s both; }
+.linea-tiempo li.actual::before { animation: pulso 2s ease-out infinite; }
+@keyframes pulso { 0% { box-shadow: inset 0 0 0 5px #fff, 0 0 0 0 rgba(27, 110, 60, .45); } 100% { box-shadow: inset 0 0 0 5px #fff, 0 0 0 12px rgba(27, 110, 60, 0); } }
+
+/* ---------- pie ---------- */
+.footer a { transition: color .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rev { opacity: 1; translate: none; }
+  .subrayado { background-size: 100% 5px; }
+  .progreso span { box-shadow: none; }
+  html { scroll-behavior: auto; }
+}

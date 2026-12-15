@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore } from '../store'
+import { BarraProgreso, useScrolleado } from './Movimiento'
 
 import logoGem from '../assets/logo-gem.png'
 import logoGemBlanco from '../assets/logo-gem-blanco.png'
@@ -15,9 +16,10 @@ export default function Header() {
   const [abierto, setAbierto] = useState(false)
   const cant = carrito.reduce((a, i) => a + i.cant, 0)
   const cerrar = () => setAbierto(false)
+  const bajo = useScrolleado(24)
 
   return (
-    <header className="header">
+    <header className={'header' + (bajo ? ' header--bajo' : '')}>
       <div className="contenedor header__fila">
         <Link to="/" onClick={cerrar} className="marca" aria-label="GEM Indumentaria, inicio"><Logo /><span className="marca__sub">Uniformes escolares<br />Banda del Río Salí</span></Link>
         <nav className={'nav' + (abierto ? ' nav--abierto' : '')} aria-label="Principal">
@@ -28,13 +30,14 @@ export default function Header() {
         </nav>
         <div className="header__acciones">
           <Link to="/carrito" className="btn-carrito" onClick={cerrar}>
-            Carrito{cant > 0 && <span className="burbuja" aria-label={`${cant} prendas`}>{cant}</span>}
+            Carrito{cant > 0 && <span key={cant} className="burbuja" aria-label={`${cant} prendas`}>{cant}</span>}
           </Link>
           <button className="menu-btn" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
             {abierto ? 'Cerrar' : 'Menú'}
           </button>
         </div>
       </div>
+      <BarraProgreso />
     </header>
   )
 }

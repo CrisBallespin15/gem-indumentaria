@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom'
 import { useEffect } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -22,7 +22,8 @@ import Reposicion from './admin/Reposicion'
 import Preparacion from './admin/Preparacion'
 import Resumen from './admin/Resumen'
 import Seguimiento from './pages/Seguimiento'
-import { useStore } from './store'
+import { useStore, pesos } from './store'
+import { useRevelar, BotonArriba } from './components/Movimiento'
 
 function Protegido({ children }) {
   const { adminOk } = useStore()
@@ -31,7 +32,15 @@ function Protegido({ children }) {
 
 export default function App() {
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const { carrito, producto } = useStore()
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
+  useRevelar()
+
+  // Barra flotante del carrito (celular): siempre a mano, con la cantidad y el total
+  const cant = carrito.reduce((a, i) => a + i.cant, 0)
+  const total = carrito.reduce((a, i) => a + (producto(i.productId)?.precio || 0) * i.cant, 0)
+  const enCompra = /^\/(carrito|pago|pedido)/.test(pathname)
+  const conBarra = cant > 0 && !enCompra
 
   // Vistas de impresión: sin encabezado ni pie
   if (pathname.startsWith('/imprimir')) {
@@ -63,7 +72,7 @@ export default function App() {
     <>
       <div className="aviso-demo">Ya estamos tomando pedidos para el ciclo lectivo 2027. <span>Versión de demostración: pagos simulados.</span></div>
       <Header />
-      <main>
+      <main key={pathname} className="pagina">
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/colegios" element={<Colegios />} />
@@ -79,6 +88,14 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      {conBarra && (
+        <Link to="/carrito" className="barra-carrito" key={cant}>
+          <span className="barra-carrito__cant">{cant}</span>
+          <span className="barra-carrito__txt">Ver mi carrito</span>
+          <b>{pesos(total)}</b>
+        </Link>
+      )}
+      <BotonArriba alto={conBarra} />
     </>
   )
 }

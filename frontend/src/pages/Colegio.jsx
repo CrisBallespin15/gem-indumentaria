@@ -19,7 +19,7 @@ const SECCIONES = [
 
 export default function Colegio() {
   const { id } = useParams()
-  const { colegio, productos, carrito } = useStore()
+  const { colegio, productos } = useStore()
   const c = colegio(id)
   const [params] = useSearchParams()
   const prenda = params.get('prenda')
@@ -40,7 +40,6 @@ export default function Colegio() {
   const bloques = SECCIONES.map(([k, t, tipos]) => [k, t, delGrupo.filter((p) => tipos.includes(p.tipo))]).filter(([, , l]) => l.length)
   const otras = delGrupo.filter((p) => !SECCIONES.some(([, , tipos]) => tipos.includes(p.tipo)))
   if (otras.length) bloques.push(['otras', 'Otras prendas', otras])
-  const cant = carrito.reduce((a, i) => a + i.cant, 0)
   const elegir = (valor) => setTab({ id, valor })
 
   return (
@@ -81,12 +80,6 @@ export default function Colegio() {
         <TuLista />
         {fichaId && todos.some((p) => p.id === fichaId) && <FichaProducto key={fichaId} p={todos.find((p) => p.id === fichaId)} onCerrar={cerrarFicha} />}
       </div>
-
-      {cant > 0 && (
-        <Link to="/carrito" className="barra-carrito">
-          Ver mi carrito ({cant} {cant === 1 ? 'prenda' : 'prendas'})
-        </Link>
-      )}
     </>
   )
 }
