@@ -52,6 +52,7 @@ export default function Colegio() {
             <div>
               <h1>{c.nombre}</h1>
               <p>{c.nivel.replaceAll(' · ', ', ')}. Uniforme completo.</p>
+              <p className="colegio__nota">Prendas, colores y precios de ejemplo para la demo.</p>
             </div>
           </header>
 

@@ -70,7 +70,7 @@ const PRODUCTOS = [
   p('comercio', 'conjunto', 'Conjunto de educación física', 46000, '#1f3a8a', [...TALLES_NINO.slice(4), ...TALLES_ADULTO], 30, 10),
   p('comercio', 'medias', 'Soquetes de gimnasia (par)', 3500, '#ffffff', TALLES_MEDIAS, 80, 20),
 
-  p('inmaculada', 'chomba', 'Chomba amarilla, jardín sala de 3', 21000, '#f2c230', ['2', '4'], 25, 8),
+  p('inmaculada', 'chomba', 'Chomba amarilla, jardín sala de 3', 21000, '#f2c230', ['4', '6'], 25, 8),
   p('inmaculada', 'chomba', 'Chomba celeste, jardín sala de 4', 21000, '#6fb7e8', ['4', '6'], 25, 8),
   p('inmaculada', 'chomba', 'Chomba verde, jardín sala de 5', 21000, '#5fae6b', ['4', '6'], 25, 8),
   p('inmaculada', 'chomba', 'Chomba bordó con escudo (1.º grado a 6.º año)', 24500, '#7a1630', TALLES_TODOS),
@@ -101,7 +101,7 @@ const PRODUCTOS = [
   p('rpp-secundaria', 'campera', 'Campera de abrigo azul', 52000, '#14213d', [...TALLES_NINO.slice(4), ...TALLES_ADULTO], 25, 8),
   p('rpp-secundaria', 'conjunto', 'Conjunto de educación física', 46000, '#14213d', [...TALLES_NINO.slice(4), ...TALLES_ADULTO], 30, 10),
 
-  p('inmaculada', 'conjunto', 'Conjunto de jardín (buzo y pantalón)', 38000, '#7a1630', ['2', '4', '6'], 20, 6),
+  p('inmaculada', 'conjunto', 'Conjunto de jardín (buzo y pantalón)', 38000, '#7a1630', ['4', '6', '8'], 20, 6),
   p('inmaculada', 'pollera', 'Pollera escocesa (mujeres, 1.º grado a 6.º año)', 31000, '#7a1630', [...TALLES_NINO, 'S', 'M', 'L'], 25, 8),
 ]
 
@@ -109,9 +109,9 @@ export const SEED_PRODUCTOS = PRODUCTOS.map((x) => ({ ...x, para: paraDe(x) }))
 
 export const SEED_CONFIG = {
   descuentoTransferencia: 10,
-  costoEnvio: 1500,
+  costoEnvio: 500,
   horaCorte: 18,
-  zonasEnvio: ['Banda del Río Salí', 'Lastenia', 'Alderetes'],
+  zonasEnvio: ['Banda del Río Salí'],
   whatsapp: '5493810000000',
   usuario: 'gem',
   clave: 'gem2026',
@@ -169,7 +169,7 @@ export function seedPedidos() {
       const entrega = r() < 0.55 ? 'envio' : 'retiro'
       const subtotal = items.reduce((a, i) => a + i.precio * i.cant, 0)
       const descuento = medioPago === 'mp_dinero' ? Math.round(subtotal * 0.1) : 0
-      const envio = entrega === 'envio' ? 1500 : 0
+      const envio = entrega === 'envio' ? SEED_CONFIG.costoEnvio : 0
 
       // estado según la antigüedad del pedido
       const horas = (ahora - f) / 3600e3
