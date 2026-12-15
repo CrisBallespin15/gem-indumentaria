@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useStore, pesos, stockTotal } from '../store'
 import { TIPOS, TALLES_NINO, TALLES_ADULTO, TALLES_MEDIAS, PARA, paraDe } from '../data/seed'
 import Prenda from '../components/Prenda'
+import { Icono, Explicacion, useAvisos } from './Ayuda'
+import { Contador } from './Stock'
 
 // Achica la foto antes de guardarla para no llenar el almacenamiento
 function leerImagen(file) {
@@ -22,6 +24,7 @@ function leerImagen(file) {
 
 function EditorProducto({ inicial, colegioId, onCerrar }) {
   const { guardarProducto } = useStore()
+  const { avisar } = useAvisos()
   const [p, setP] = useState(
     inicial ? { ...inicial, para: paraDe(inicial) } : { colegio: colegioId, tipo: 'chomba', para: 'unisex', nombre: '', precio: '', color: '#ffffff', imagen: null, stockMin: 10, talles: {} },
   )
@@ -44,6 +47,7 @@ function EditorProducto({ inicial, colegioId, onCerrar }) {
     const orden = todos.filter((t) => t in p.talles)
     const talles = Object.fromEntries(orden.map((t) => [t, Number(p.talles[t]) || 0]))
     guardarProducto({ ...p, precio: Number(p.precio), stockMin: Number(p.stockMin) || 0, talles })
+    avisar(inicial ? `Guardaste los cambios de "${p.nombre}".` : `Agregaste "${p.nombre}" a la tienda.`)
     onCerrar()
   }
 
@@ -51,11 +55,11 @@ function EditorProducto({ inicial, colegioId, onCerrar }) {
     <div className="modal-fondo" onClick={onCerrar}>
       <form className="modal modal--ancho" onClick={(e) => e.stopPropagation()} onSubmit={guardar}>
         <button type="button" className="modal__cerrar" onClick={onCerrar} aria-label="Cerrar">×</button>
-        <h3>{inicial ? 'Editar producto' : 'Nuevo producto'}</h3>
+        <h2 className="modal__titulo">{inicial ? 'Cambiar prenda' : 'Nueva prenda'}</h2>
         <div className="editor">
           <div className="editor__img">
             {p.imagen ? <img src={p.imagen} alt="" /> : <Prenda tipo={p.tipo} color={p.color} />}
-            <label className="btn btn--borde btn--chico">
+            <label className="btn btn--borde">
               {p.imagen ? 'Cambiar foto' : 'Subir foto'}
               <input type="file" accept="image/*" hidden onChange={async (e) => e.target.files[0] && set('imagen', await leerImagen(e.target.files[0]))} />
             </label>
@@ -72,24 +76,24 @@ function EditorProducto({ inicial, colegioId, onCerrar }) {
                 {Object.entries(PARA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </label>
-            <label>Nombre<input value={p.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Ej: Chomba blanca con escudo" required /></label>
+            <label>Nombre de la prenda<input value={p.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Ej: Chomba blanca con escudo" required /></label>
             <div className="campos campos--2">
-              <label>Precio de lista<input type="number" min="0" value={p.precio} onChange={(e) => set('precio', e.target.value)} required /></label>
-              <label>Color (dibujo)<input type="color" value={p.color} onChange={(e) => set('color', e.target.value)} /></label>
+              <label>Precio (con tarjeta)<input type="number" inputMode="numeric" min="0" value={p.precio} onChange={(e) => set('precio', e.target.value)} placeholder="Ej: 24500" required /><small className="tenue">El descuento con dinero en cuenta se calcula solo.</small></label>
+              <label>Color del dibujo<small className="tenue">Solo si no tiene foto</small><input type="color" value={p.color} onChange={(e) => set('color', e.target.value)} /></label>
             </div>
-            <label>Avisar cuando un talle baje de
-              <input type="number" min="0" value={p.stockMin} onChange={(e) => set('stockMin', e.target.value)} />
+            <label>Avisarme cuando de un talle queden menos de
+              <Contador valor={p.stockMin} onCambiar={(v) => set('stockMin', v)} min={0} etiqueta="Stock mínimo" />
             </label>
           </div>
         </div>
 
-        <h4>Talles y stock para la tienda online</h4>
+        <h3 className="editor__sub">Talles: marcá los que tiene y cuántas hay para vender por internet</h3>
         <div className="talles-editor">
           {todos.map((t) => (
             <div key={t} className={'talle-ed' + (t in p.talles ? ' talle-ed--on' : '')}>
               <label><input type="checkbox" checked={t in p.talles} onChange={() => toggleTalle(t)} /> {t.split(' ')[0]}</label>
               {t in p.talles && (
-                <input type="number" min="0" value={p.talles[t]} onChange={(e) => set('talles', { ...p.talles, [t]: e.target.value })} aria-label={`Stock talle ${t}`} />
+                <Contador valor={p.talles[t]} onCambiar={(v) => set('talles', { ...p.talles, [t]: v })} min={0} etiqueta={`Stock talle ${t}`} />
               )}
             </div>
           ))}
@@ -98,9 +102,12 @@ function EditorProducto({ inicial, colegioId, onCerrar }) {
             <button type="button" className="btn btn--borde btn--chico" onClick={() => { if (nuevoTalle.trim()) { set('talles', { ...p.talles, [nuevoTalle.trim().toUpperCase()]: 0 }); setNuevoTalle('') } }}>Agregar</button>
           </div>
         </div>
-        <div className="botones-fila">
-          <button className="btn btn--rojo">Guardar</button>
-          <button type="button" className="btn btn--borde" onClick={onCerrar}>Cancelar</button>
+        {(!p.nombre.trim() || !Number(p.precio) || !Object.keys(p.talles).length) && (
+          <p className="nota">Para guardar falta: {[!p.nombre.trim() && 'el nombre', !Number(p.precio) && 'el precio', !Object.keys(p.talles).length && 'marcar al menos un talle'].filter(Boolean).join(', ')}.</p>
+        )}
+        <div className="botones-fila botones-fila--modal">
+          <button type="button" className="btn btn--borde btn--grande" onClick={onCerrar}>Cancelar</button>
+          <button className="btn btn--verde btn--grande"><Icono n="check" /> Guardar</button>
         </div>
       </form>
     </div>
@@ -109,22 +116,23 @@ function EditorProducto({ inicial, colegioId, onCerrar }) {
 
 function EditorColegio({ inicial, onCerrar }) {
   const { guardarColegio } = useStore()
+  const { avisar } = useAvisos()
   const [c, setC] = useState(inicial || { nombre: '', nivel: '', localidad: 'Banda del Río Salí', color: '#1f3a8a' })
   const set = (k) => (e) => setC({ ...c, [k]: e.target.value })
   return (
     <div className="modal-fondo" onClick={onCerrar}>
-      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (c.nombre.trim()) { guardarColegio(c); onCerrar() } }}>
+      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (c.nombre.trim()) { guardarColegio(c); avisar(inicial ? `Guardaste los cambios de ${c.nombre}.` : `Agregaste ${c.nombre}.`); onCerrar() } }}>
         <button type="button" className="modal__cerrar" onClick={onCerrar} aria-label="Cerrar">×</button>
-        <h3>{inicial ? 'Editar colegio' : 'Nuevo colegio'}</h3>
+        <h2 className="modal__titulo">{inicial ? 'Cambiar datos del colegio' : 'Nuevo colegio'}</h2>
         <div className="campos">
           <label>Nombre<input value={c.nombre} onChange={set('nombre')} placeholder="Ej: Escuela Laure" required /></label>
-          <label>Niveles<input value={c.nivel} onChange={set('nivel')} placeholder="Ej: Primario · Secundario" /></label>
+          <label>Niveles<input value={c.nivel} onChange={set('nivel')} placeholder="Ej: Primario, Secundario" /></label>
           <label>Localidad<input value={c.localidad} onChange={set('localidad')} /></label>
           <label>Color del colegio<input type="color" value={c.color} onChange={set('color')} /></label>
         </div>
-        <div className="botones-fila">
-          <button className="btn btn--rojo">Guardar</button>
-          <button type="button" className="btn btn--borde" onClick={onCerrar}>Cancelar</button>
+        <div className="botones-fila botones-fila--modal">
+          <button type="button" className="btn btn--borde btn--grande" onClick={onCerrar}>Cancelar</button>
+          <button className="btn btn--verde btn--grande"><Icono n="check" /> Guardar</button>
         </div>
       </form>
     </div>
@@ -133,23 +141,47 @@ function EditorColegio({ inicial, onCerrar }) {
 
 export default function Productos() {
   const { colegios, productos, borrarProducto, borrarColegio } = useStore()
+  const { avisar, confirmar } = useAvisos()
   const [sel, setSel] = useState(colegios[0]?.id)
   const [editP, setEditP] = useState(null) // producto | 'nuevo'
   const [editC, setEditC] = useState(null) // colegio | 'nuevo'
   const col = colegios.find((c) => c.id === sel)
   const lista = productos.filter((p) => p.colegio === sel)
 
+  async function borrarCol() {
+    const n = lista.length
+    const ok = await confirmar({
+      titulo: `¿Borrar ${col.nombre}?`,
+      texto: `Se borran también sus ${n} ${n === 1 ? 'prenda' : 'prendas'} y dejan de verse en la tienda. Esto no se puede deshacer.`,
+      si: 'Sí, borrar colegio', no: 'No, dejarlo', peligro: true,
+    })
+    if (!ok) return
+    borrarColegio(col.id)
+    setSel(colegios.find((c) => c.id !== col.id)?.id)
+    avisar(`Borraste ${col.nombre}.`)
+  }
+
+  async function borrarPrenda(p) {
+    const ok = await confirmar({
+      titulo: `¿Borrar "${p.nombre}"?`,
+      texto: 'Deja de verse en la tienda. Esto no se puede deshacer.',
+      si: 'Sí, borrar prenda', no: 'No, dejarla', peligro: true,
+    })
+    if (ok) { borrarProducto(p.id); avisar(`Borraste "${p.nombre}".`) }
+  }
+
   return (
     <>
       <div className="admin__cabeza">
-        <h1>Colegios y productos</h1>
-        <button className="btn btn--negro" onClick={() => setEditC('nuevo')}>+ Agregar colegio</button>
+        <h1>Colegios y prendas</h1>
+        <button className="btn btn--borde btn--grande" onClick={() => setEditC('nuevo')}><Icono n="mas" /> Agregar colegio</button>
       </div>
+      <Explicacion>Elegí un colegio a la izquierda para ver sus prendas. Desde acá cambiás <b>fotos, precios y talles</b>.</Explicacion>
 
       <div className="productos-admin">
         <div className="caja sin-padding lista-colegios">
           {colegios.map((c) => (
-            <button key={c.id} className={'lista-colegios__item' + (c.id === sel ? ' activo' : '')} onClick={() => setSel(c.id)}>
+            <button key={c.id} className={'lista-colegios__item' + (c.id === sel ? ' activo' : '')} onClick={() => setSel(c.id)} aria-pressed={c.id === sel}>
               <span className="punto" style={{ background: c.color }} />
               <span>{c.nombre}</span>
               <small>{productos.filter((p) => p.colegio === c.id).length}</small>
@@ -162,43 +194,39 @@ export default function Productos() {
             <div className="caja cabeza-col">
               <div>
                 <h2>{col.nombre}</h2>
-                <p className="tenue">{col.nivel} · {col.localidad}</p>
+                <p className="tenue">{col.nivel.replaceAll(' · ', ', ')} · {col.localidad}</p>
               </div>
               <div className="botones-fila">
-                <button className="btn btn--rojo" onClick={() => setEditP('nuevo')}>+ Agregar prenda</button>
-                <button className="btn btn--borde" onClick={() => setEditC(col)}>Editar colegio</button>
-                <button className="link rojo" onClick={() => { if (confirm(`¿Borrar ${col.nombre} y todas sus prendas?`)) { borrarColegio(col.id); setSel(colegios.find((c) => c.id !== col.id)?.id) } }}>Borrar</button>
+                <button className="btn btn--rojo btn--grande" onClick={() => setEditP('nuevo')}><Icono n="mas" /> Agregar prenda</button>
+                <button className="btn btn--borde" onClick={() => setEditC(col)}><Icono n="lapiz" size={22} /> Datos del colegio</button>
               </div>
             </div>
 
-            <div className="caja sin-padding">
-              <table className="tabla tabla--admin">
-                <thead><tr><th></th><th>Prenda</th><th className="der">Precio</th><th>Stock por talle</th><th className="der">Total</th><th></th></tr></thead>
-                <tbody>
-                  {lista.map((p) => (
-                    <tr key={p.id}>
-                      <td className="mini">{p.imagen ? <img src={p.imagen} alt="" /> : <Prenda tipo={p.tipo} color={p.color} />}</td>
-                      <td><b>{p.nombre}</b><br /><span className="tenue chico">{TIPOS[p.tipo]} · {PARA[paraDe(p)]}</span></td>
-                      <td className="der">{pesos(p.precio)}</td>
-                      <td>
-                        <div className="chips">
-                          {Object.entries(p.talles).map(([t, s]) => (
-                            <span key={t} className={'chip' + (s === 0 ? ' chip--cero' : s <= p.stockMin ? ' chip--bajo' : '')}>{t.split(' ')[0]}: {s}</span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="der">{stockTotal(p)}</td>
-                      <td className="der nowrap">
-                        <button className="link" onClick={() => setEditP(p)}>Editar</button>{' · '}
-                        <button className="link rojo" onClick={() => { if (confirm(`¿Borrar "${p.nombre}"?`)) borrarProducto(p.id) }}>Borrar</button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!lista.length && <tr><td colSpan={6} className="tenue centro">Este colegio todavía no tiene prendas.</td></tr>}
-                </tbody>
-              </table>
+            {!lista.length && <p className="vacio-admin">Este colegio todavía no tiene prendas. Tocá <b>Agregar prenda</b>.</p>}
+            <div className="prendas-admin">
+              {lista.map((p) => (
+                <article key={p.id} className="prenda-admin">
+                  <div className="prenda-admin__foto">{p.imagen ? <img src={p.imagen} alt="" /> : <Prenda tipo={p.tipo} color={p.color} />}</div>
+                  <div className="prenda-admin__info">
+                    <p className="prenda-admin__nombre">{p.nombre}</p>
+                    <p className="tenue">{TIPOS[p.tipo]} · {PARA[paraDe(p)]}</p>
+                    <p className="prenda-admin__precio">{pesos(p.precio)}</p>
+                    <div className="chips">
+                      {Object.entries(p.talles).map(([t, s]) => (
+                        <span key={t} className={'chip' + (s === 0 ? ' chip--cero' : s <= p.stockMin ? ' chip--bajo' : '')}>{t.split(' ')[0]}: {s}</span>
+                      ))}
+                    </div>
+                    <p className="tenue chico">{stockTotal(p)} en total</p>
+                  </div>
+                  <div className="prenda-admin__acciones">
+                    <button className="btn btn--negro" onClick={() => setEditP(p)}><Icono n="lapiz" size={22} /> Cambiar</button>
+                    <button className="btn btn--borde btn--texto-rojo" onClick={() => borrarPrenda(p)}><Icono n="basura" size={22} /> Borrar</button>
+                  </div>
+                </article>
+              ))}
             </div>
-            <p className="tenue chico">Rojo: sin stock · Amarillo: por debajo del mínimo.</p>
+            <p className="leyenda"><span className="chip chip--cero">rojo</span> sin stock · <span className="chip chip--bajo">amarillo</span> se está acabando</p>
+            <button className="btn btn--borde btn--texto-rojo borrar-colegio" onClick={borrarCol}><Icono n="basura" size={22} /> Borrar este colegio</button>
           </div>
         )}
       </div>

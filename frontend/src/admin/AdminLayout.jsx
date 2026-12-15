@@ -1,32 +1,61 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { useStore } from '../store'
 import { Logo } from '../components/Header'
+import { AvisosProvider, Icono, useAvisos } from './Ayuda'
 
-export default function AdminLayout() {
+// Cuántos talles están por debajo del mínimo
+export const contarBajos = (productos) => productos.reduce((a, p) => a + Object.values(p.talles).filter((s) => s <= p.stockMin).length, 0)
+
+function Menu() {
   const { logout, pedidos, productos } = useStore()
+  const { confirmar } = useAvisos()
   const aPreparar = pedidos.filter((p) => p.estado === 'pagado').length
-  const bajos = productos.reduce((a, p) => a + Object.values(p.talles).filter((s) => s <= p.stockMin).length, 0)
+  const listos = pedidos.filter((p) => p.estado === 'preparado').length
+  const bajos = contarBajos(productos)
+
+  const items = [
+    ['/admin', 'inicio', 'Inicio', null, true],
+    ['/admin/pedidos', 'pedidos', 'Pedidos', aPreparar],
+    ['/admin/entregar', 'entregar', 'Entregar', listos],
+    ['/admin/stock', 'caja', 'Mercadería', bajos, false, 'amarilla'],
+    ['/admin/productos', 'remera', 'Colegios y prendas'],
+    ['/admin/resumen', 'grafico', 'Ventas'],
+    ['/admin/config', 'ajustes', 'Ajustes'],
+  ]
+
+  async function salir() {
+    if (await confirmar({ titulo: '¿Salir del panel?', texto: 'Para volver a entrar vas a necesitar el usuario y la clave.', si: 'Sí, salir' })) logout()
+  }
 
   return (
-    <div className="admin">
-      <aside className="admin__menu">
-        <Logo claro />
-        <nav>
-          <NavLink to="/admin" end>Pedidos {aPreparar > 0 && <span className="burbuja">{aPreparar}</span>}</NavLink>
-          <NavLink to="/admin/resumen">Resumen de ventas</NavLink>
-          <NavLink to="/admin/productos">Colegios y productos</NavLink>
-          <NavLink to="/admin/stock">Stock y reposición {bajos > 0 && <span className="burbuja burbuja--amarilla">{bajos}</span>}</NavLink>
-          <NavLink to="/admin/config">Configuración</NavLink>
-        </nav>
-        <div className="admin__pie">
-          <Link to="/" target="_blank">Ver tienda ↗</Link>
-          <button className="link" onClick={logout}>Cerrar sesión</button>
-        </div>
-      </aside>
-      <div className="admin__contenido">
-        <Outlet />
+    <aside className="admin__menu">
+      <Logo claro />
+      <nav aria-label="Panel">
+        {items.map(([to, ic, txt, n, end, color]) => (
+          <NavLink key={to} to={to} end={end}>
+            <Icono n={ic} />
+            <span className="admin__menu-txt">{txt}</span>
+            {n > 0 && <span className={'burbuja' + (color ? ' burbuja--' + color : '')}>{n}</span>}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="admin__pie">
+        <Link to="/" target="_blank"><Icono n="tienda" size={22} /> Ver la tienda</Link>
+        <button className="admin__salir" onClick={salir}><Icono n="salir" size={22} /> Salir</button>
       </div>
-    </div>
+    </aside>
   )
 }
 
+export default function AdminLayout() {
+  return (
+    <AvisosProvider>
+      <div className="admin">
+        <Menu />
+        <main className="admin__contenido">
+          <Outlet />
+        </main>
+      </div>
+    </AvisosProvider>
+  )
+}

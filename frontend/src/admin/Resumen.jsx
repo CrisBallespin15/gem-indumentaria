@@ -87,13 +87,17 @@ export default function Resumen() {
   return (
     <>
       <div className="admin__cabeza">
-        <h1>Resumen de ventas</h1>
+        <h1>Ventas</h1>
         <div className="filtros filtros--sin-margen" role="tablist" aria-label="Período">
           {PERIODOS.map(([k, t]) => (
             <button key={k} role="tab" aria-selected={periodo === k} className={'filtro' + (periodo === k ? ' filtro--activo' : '')} onClick={() => setPeriodo(k)}>{t}</button>
           ))}
         </div>
       </div>
+
+      <p className="frase-ventas">
+        {dias === 1 ? 'Hoy' : `En los últimos ${dias} días`} vendiste <b>{pesos(A.ventas)}</b> en <b>{A.cant} {A.cant === 1 ? 'pedido' : 'pedidos'}</b> ({A.prendas} {A.prendas === 1 ? 'prenda' : 'prendas'}).
+      </p>
 
       <div className="indicadores">
         <div className="caja"><span>Vendido</span><b>{pesos(A.ventas)}</b><Variacion actual={A.ventas} anterior={B.ventas} etiqueta={etiquetaAnterior} /></div>

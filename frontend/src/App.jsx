@@ -21,6 +21,8 @@ import Ticket from './admin/Ticket'
 import Reposicion from './admin/Reposicion'
 import Preparacion from './admin/Preparacion'
 import Resumen from './admin/Resumen'
+import InicioAdmin from './admin/Inicio'
+import Entregar from './admin/Entregar'
 import Seguimiento from './pages/Seguimiento'
 import { useStore, pesos } from './store'
 import { useRevelar, BotonArriba } from './components/Movimiento'
@@ -58,7 +60,9 @@ export default function App() {
       <Routes>
         <Route path="/admin/login" element={<Login />} />
         <Route path="/admin" element={<Protegido><AdminLayout /></Protegido>}>
-          <Route index element={<Pedidos />} />
+          <Route index element={<InicioAdmin />} />
+          <Route path="pedidos" element={<Pedidos />} />
+          <Route path="entregar" element={<Entregar />} />
           <Route path="resumen" element={<Resumen />} />
           <Route path="productos" element={<Productos />} />
           <Route path="stock" element={<Stock />} />
