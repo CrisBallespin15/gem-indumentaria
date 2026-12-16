@@ -485,11 +485,31 @@ p { line-height: 1.6; margin: 0 0 .9em; }
 .casilla { width: 40px; border-left: 1px solid #ccc; }
 .hoja__pie { margin-top: 40px; }
 
+/* Pedido a la fábrica */
+.pf { color: #000; font-size: 17px; }
+.pf__cab { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 8px; }
+.pf__marca { margin: 0; font-weight: 700; color: var(--rojo); }
+.pf__cab h1 { font-size: 2rem; margin: 2px 0 0; }
+.pf__fecha { margin: 0; font-size: 1.05rem; }
+.pf__tabla { width: 100%; border-collapse: collapse; }
+.pf__tabla th { text-align: left; font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; color: #444; padding: 10px 8px 6px; border-bottom: 2px solid #000; }
+.pf__tabla td { padding: 8px; border-bottom: 1px solid #bbb; }
+.pf__tabla .centro { text-align: center; }
+.pf__tabla .der { text-align: right; }
+.pf__tabla b { font-size: 1.2rem; }
+.pf__colegio td { padding-top: 16px; font-weight: 800; font-size: 1.15rem; border-bottom: 2px solid #000; }
+.pf__check { display: inline-block; width: 20px; height: 20px; border: 2px solid #000; border-radius: 3px; vertical-align: middle; }
+.pf__tabla tfoot td { font-weight: 800; font-size: 1.25rem; border-bottom: 0; border-top: 3px solid #000; }
+.pf__vacio { margin: 30px 0; font-weight: 700; }
+.pf__firmas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; text-align: center; font-size: .95rem; break-inside: avoid; }
+.pf__firmas span { display: block; border-bottom: 1.5px solid #000; height: 30px; margin-bottom: 6px; }
+
 @media print {
   .no-imprimir { display: none !important; }
   .tickets { background: none; padding: 0; }
   .ticket { margin: 0; page-break-after: always; }
-  .hoja { padding: 0; }
+  .hoja { padding: 0; min-height: 0; }
+  body, html { background: #fff !important; }
   @page { margin: 10mm; }
 }
 
