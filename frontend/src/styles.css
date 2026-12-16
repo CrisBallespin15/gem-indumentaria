@@ -1282,34 +1282,69 @@ label > .contador-grande { align-self: flex-start; }
   .fila-pedir .contador-grande { grid-column: 1 / -1; }
 }
 
-/* Ver lo que hay (stock de la tienda online, solo lectura) */
-.hay__botones { display: flex; gap: 10px; flex-wrap: wrap; }
-.hay__numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 6px 0 24px; }
-.hay__numeros .caja { margin: 0; padding: 18px 22px; border-left: 6px solid var(--verde); }
-.hay__numeros .caja b { display: block; font-size: 2.4rem; line-height: 1.1; }
-.hay__numeros .caja span { font-size: 1.05rem; color: #44484f; }
+/* Ver lo que hay (stock de la tienda online, solo lectura) — letra grande y mucho contraste */
+.hay { font-size: 1.15rem; color: #111; }
+.hay .admin__cabeza h1 { font-size: clamp(2rem, 3.4vw, 2.6rem); }
+.hay__botones { display: flex; gap: 12px; flex-wrap: wrap; }
+.hay__botones .btn { font-size: 1.15rem; min-height: 60px; }
+
+.hay-buscador { background: #fff; border: 3px solid var(--tinta); border-radius: 20px; padding: 24px 26px; margin: 4px 0 26px; box-shadow: var(--sombra-1); }
+.hay-buscador__titulo { display: block; font-size: 1.6rem; font-weight: 800; margin-bottom: 14px; }
+.hay-buscador__caja { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 0 12px 0 20px; border: 3px solid #b9b2a2; border-radius: 16px; background: #fffdf8; }
+.hay-buscador__caja:focus-within { border-color: var(--rojo); box-shadow: 0 0 0 5px rgba(200, 16, 46, .15); }
+.hay-buscador__caja input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 1.6rem; font-weight: 600; min-height: 70px; color: #111; }
+.hay-buscador__caja input::placeholder { color: #7a7d84; font-weight: 500; }
+.hay-buscador__caja input::-webkit-search-cancel-button { display: none; }
+.hay-buscador__borrar { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--tinta); color: #fff; font-weight: 700; font-size: 1.15rem; cursor: pointer; }
+.hay-buscador__ayuda { margin: 14px 0 0; font-size: 1.15rem; color: #33363c; }
+
+.hay__subtitulo { font-size: 1.3rem; font-weight: 700; margin: 0 0 12px; }
+.hay-colegios button { min-height: 64px; font-size: 1.2rem; padding: 12px 22px; border-width: 3px; }
+.hay-colegios .punto { width: 16px; height: 16px; }
+
+.hay__numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 28px 0 10px; }
+.hay__numeros .caja { margin: 0; padding: 20px 24px; border-left: 10px solid var(--verde); }
+.hay__numeros .caja b { display: block; font-size: 3rem; line-height: 1.05; }
+.hay__numeros .caja span { font-size: 1.25rem; color: #33363c; font-weight: 600; }
 .hay__numeros .hay__num--poco { border-left-color: var(--amarillo); }
 .hay__numeros .hay__num--cero { border-left-color: var(--rojo); }
-.hay__filtros { display: grid; gap: 14px; }
-.hay__filtros .buscar-admin { max-width: 460px; }
-.hay__leyenda { margin: 18px 0 0; font-size: 1rem; }
-.hay-muestra { display: inline-block; width: 22px; height: 22px; border-radius: 6px; margin-left: 10px; border: 2px solid var(--b); background: var(--f); }
-.hay-colegio > h2 { flex-wrap: wrap; }
-.hay-colegio__total { font-size: 1.05rem; font-weight: 600; }
-.hay-prendas { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.hay-prenda { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; break-inside: avoid; }
-.hay-prenda__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.hay-prenda__cab h3 { margin: 0; font-size: 1.25rem; }
-.hay-prenda__total { font-weight: 700; font-size: 1.05rem; }
-.hay-talles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
-.hay-talle { --f: #eef7f1; --b: #b9dcc6; display: grid; justify-items: center; gap: 2px; padding: 10px 6px; background: var(--f); border: 2px solid var(--b); border-radius: 12px; }
-.hay-talle--poco { --f: #fff6d6; --b: var(--amarillo); }
-.hay-talle--cero { --f: #fde8eb; --b: var(--rojo); }
-.hay-talle__t { font-size: .95rem; color: #44484f; font-weight: 600; }
-.hay-talle__n { font-size: 1.7rem; line-height: 1.1; }
-.hay-talle--cero .hay-talle__n { color: var(--rojo); }
+.hay__encontrados { margin: 26px 0 0; font-size: 1.4rem; }
+
+.hay-colegio { margin-top: 40px; }
+.hay-colegio > h2 { display: flex; align-items: center; gap: 14px; font-size: 2rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 3px solid var(--tinta); }
+.hay-colegio > h2 .punto { width: 22px; height: 22px; }
+.hay-prendas { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.hay-prenda { background: #fff; border: 2px solid #d8d1c0; border-radius: 18px; padding: 22px 24px; break-inside: avoid; }
+.hay-prenda__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.hay-prenda__cab h3 { margin: 0; font-size: 1.6rem; }
+.hay-prenda__total { font-size: 1.3rem; }
+.hay-prenda__total b { font-size: 1.5rem; }
+.hay-prenda__no { margin: 0; padding: 14px 18px; background: #fde2e6; border: 3px solid var(--rojo); border-radius: 14px; font-size: 1.25rem; color: #111; }
+.hay-talles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.hay-talle { display: grid; justify-items: center; gap: 2px; padding: 14px 8px 12px; background: #e6f4ea; border: 3px solid #2e8b57; border-radius: 14px; }
+.hay-talle--poco { background: #fff3c4; border-color: #c99700; }
+.hay-talle--cero { background: #fde2e6; border-color: var(--rojo); }
+.hay-talle__t { font-size: 1.2rem; color: #111; }
+.hay-talle__t b { font-size: 1.35rem; }
+.hay-talle__n { font-size: 2.6rem; line-height: 1.05; color: #111; }
+.hay-talle__e { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #1b6e3c; }
+.hay-talle--poco .hay-talle__e { color: #7a5b00; }
+.hay-talle--cero .hay-talle__n, .hay-talle--cero .hay-talle__e { color: var(--rojo); }
+
+@media (max-width: 700px) {
+  .hay-buscador { padding: 18px; }
+  .hay-buscador__titulo { font-size: 1.4rem; }
+  .hay-buscador__caja input { font-size: 1.3rem; }
+  .hay-talles { grid-template-columns: repeat(2, 1fr); }
+  .hay-colegio > h2 { font-size: 1.6rem; }
+  .hay-buscador__caja { padding: 0 8px 0 14px; gap: 10px; }
+  .hay-buscador__borrar { padding: 0 14px; }
+  .hay-buscador__borrar-txt { display: none; }
+  .hay-colegios button { width: 100%; justify-content: flex-start; text-align: left; }
+  .hay__botones .btn { flex: 1; justify-content: center; }
+}
 @media print {
-  .hay .admin__menu, .admin__menu, .explicacion { display: none !important; }
+  .admin__menu, .explicacion { display: none !important; }
   .admin__contenido { padding: 0 !important; margin: 0 !important; }
-  .hay-talle, .hay-muestra, .hay__numeros .caja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hay-talle, .hay__numeros .caja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
