@@ -1348,3 +1348,36 @@ label > .contador-grande { align-self: flex-start; }
   .admin__contenido { padding: 0 !important; margin: 0 !important; }
   .hay-talle, .hay__numeros .caja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Menú del panel: en compu va a la izquierda; en celular, botón "Menú" que abre todas las opciones */
+.admin__barra { display: contents; }
+.admin__actual, .admin__boton-menu { display: none; }
+body.sin-scroll { overflow: hidden; }
+@media (max-width: 960px) {
+  .admin__menu { position: sticky; top: 0; z-index: 40; padding: 0; gap: 0; flex-wrap: nowrap; }
+  .admin__barra { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 12px 10px 16px; }
+  .admin__barra .logo { display: block !important; height: 44px; flex: none; }
+  .admin__actual { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-weight: 700; font-size: 1.1rem; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .admin__actual .icono { flex: none; }
+  .admin__boton-menu { position: relative; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 58px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--rojo); color: #fff; font: inherit; font-weight: 800; font-size: 1.2rem; cursor: pointer; }
+  .admin__menu--abierto .admin__boton-menu { background: #fff; color: var(--tinta); }
+  .admin__boton-menu .burbuja { position: absolute; top: -8px; right: -6px; background: var(--amarillo); color: var(--tinta); border: 3px solid var(--tinta); min-width: 32px; height: 32px; }
+
+  .admin__menu nav, .admin__menu .admin__pie { display: none !important; }
+  .admin__menu--abierto { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .admin__menu--abierto nav { display: flex !important; flex-direction: column !important; flex-wrap: nowrap; overflow: visible; gap: 8px; padding: 8px 16px; }
+  .admin__menu--abierto nav a { min-height: 66px; padding: 12px 18px; font-size: 1.3rem; gap: 14px; border-radius: 14px; background: #2e2e2e; color: #fff; }
+  .admin__menu--abierto nav a.active { background: var(--rojo); }
+  .admin__menu--abierto nav a .icono { width: 30px; height: 30px; }
+  .admin__menu--abierto nav a .burbuja { min-width: 36px; height: 36px; font-size: 1.1rem; }
+  .admin__menu--abierto .admin__pie { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 16px 24px; padding-top: 16px; border-top: 1px solid #444; }
+  .admin__menu--abierto .admin__pie a, .admin__menu--abierto .admin__salir { min-height: 60px; justify-content: center; font-size: 1.15rem; }
+}
+@media print { .admin__barra { display: none !important; } }
+@media (max-width: 420px) {
+  .admin__actual .icono { display: none; }
+  .admin__barra { gap: 10px; padding-left: 12px; }
+  .admin__barra .logo { height: 38px; }
+  .admin__boton-menu { padding: 0 14px; }
+}
+@media (max-width: 960px) { .admin__menu--abierto .admin__barra { position: sticky; top: 0; z-index: 1; background: var(--tinta); } }
