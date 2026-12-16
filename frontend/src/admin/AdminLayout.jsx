@@ -18,7 +18,7 @@ function Menu() {
     ['/admin/pedidos', 'pedidos', 'Pedidos', aPreparar],
     ['/admin/entregar', 'entregar', 'Entregar', listos],
     ['/admin/stock', 'caja', 'Mercadería', bajos, false, 'amarilla'],
-    ['/admin/fabrica', 'fabrica', 'Pedido a la fábrica', pedidoFabrica.length, false, 'gris'],
+    ['/admin/fabrica', 'fabrica', 'Pedido a fábrica', pedidoFabrica.reduce((a, i) => a + i.cant, 0), false, 'gris'],
     ['/admin/productos', 'remera', 'Colegios y prendas'],
     ['/admin/resumen', 'grafico', 'Ventas'],
     ['/admin/config', 'ajustes', 'Ajustes'],

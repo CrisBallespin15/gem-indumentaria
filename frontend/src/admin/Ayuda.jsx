@@ -26,7 +26,7 @@ const TRAZOS = {
   volver: <path d="M19 12H5M11 6l-6 6 6 6" />,
   pregunta: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01" /></>,
   moto: <><circle cx="6" cy="17" r="3" /><circle cx="18" cy="17" r="3" /><path d="M6 17h6l3-6h3M9 8h3l3 9" /></>,
-  fabrica: <><path d="M3 21V10l5 3v-3l5 3v-3l5 3V4h3v17H3Z" /><path d="M7 17h2M12 17h2M17 17h1" /></>,
+  fabrica: <><path d="M3 21V10l5 3V10l5 3V10l5 3V4h3v17H3Z" /><path d="M7 17h2M12 17h2M17 17h1" /></>,
   local: <><path d="M4 9h16l-1-5H5L4 9Z" /><path d="M5 9v11h14V9" /></>,
 }
 
