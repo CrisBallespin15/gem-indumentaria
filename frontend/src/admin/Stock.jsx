@@ -86,8 +86,11 @@ export default function Stock() {
   return (
     <>
       <div className="admin__cabeza">
-        <h1>Mercadería de la tienda online</h1>
-        <Link className="btn btn--rojo btn--grande" to="/admin/fabrica"><Icono n="fabrica" /> Armar pedido para la fábrica</Link>
+        <h1>Cargar mercadería</h1>
+        <div className="hay__botones">
+          <Link className="btn btn--negro btn--grande" to="/admin/hay"><Icono n="ojo" /> Ver todo lo que hay</Link>
+          <Link className="btn btn--rojo btn--grande" to="/admin/fabrica"><Icono n="fabrica" /> Armar pedido para la fábrica</Link>
+        </div>
       </div>
       <Explicacion>
         Acá está lo que se vende <b>por internet</b> (aparte del local). Cuando traigas prendas de la fábrica, sumalas acá.

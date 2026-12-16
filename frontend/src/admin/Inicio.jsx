@@ -23,6 +23,8 @@ export default function Inicio() {
       texto: aPreparar ? `${aPreparar} ${aPreparar === 1 ? 'pedido nuevo espera' : 'pedidos nuevos esperan'} que los prepares` : 'No hay pedidos nuevos', urgente: aPreparar > 0 },
     { to: '/admin/entregar', ic: 'entregar', titulo: 'Entregar un pedido', n: listos,
       texto: 'Vino alguien a retirar o volvió el cadete' },
+    { to: '/admin/hay', ic: 'ojo', titulo: 'Ver lo que hay',
+      texto: `${productos.reduce((a, p) => a + Object.values(p.talles).reduce((x, y) => x + y, 0), 0).toLocaleString('es-AR')} prendas para vender por internet` },
     { to: '/admin/stock', ic: 'caja', titulo: 'Cargar mercadería', n: bajos, amarilla: true,
       texto: bajos ? `${bajos} ${bajos === 1 ? 'talle se está acabando' : 'talles se están acabando'}` : 'Trajiste prendas de la fábrica' },
     { to: '/admin/fabrica', ic: 'fabrica', titulo: 'Pedido a la fábrica',

@@ -24,6 +24,7 @@ import Resumen from './admin/Resumen'
 import InicioAdmin from './admin/Inicio'
 import Entregar from './admin/Entregar'
 import Fabrica from './admin/Fabrica'
+import Hay from './admin/Hay'
 import Seguimiento from './pages/Seguimiento'
 import { useStore, pesos } from './store'
 import { useRevelar, BotonArriba } from './components/Movimiento'
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="entregar" element={<Entregar />} />
           <Route path="resumen" element={<Resumen />} />
           <Route path="productos" element={<Productos />} />
+          <Route path="hay" element={<Hay />} />
           <Route path="stock" element={<Stock />} />
           <Route path="fabrica" element={<Fabrica />} />
           <Route path="config" element={<Config />} />

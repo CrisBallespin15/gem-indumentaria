@@ -1281,3 +1281,35 @@ label > .contador-grande { align-self: flex-start; }
   .fila-pedir { grid-template-columns: 1fr auto; }
   .fila-pedir .contador-grande { grid-column: 1 / -1; }
 }
+
+/* Ver lo que hay (stock de la tienda online, solo lectura) */
+.hay__botones { display: flex; gap: 10px; flex-wrap: wrap; }
+.hay__numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 6px 0 24px; }
+.hay__numeros .caja { margin: 0; padding: 18px 22px; border-left: 6px solid var(--verde); }
+.hay__numeros .caja b { display: block; font-size: 2.4rem; line-height: 1.1; }
+.hay__numeros .caja span { font-size: 1.05rem; color: #44484f; }
+.hay__numeros .hay__num--poco { border-left-color: var(--amarillo); }
+.hay__numeros .hay__num--cero { border-left-color: var(--rojo); }
+.hay__filtros { display: grid; gap: 14px; }
+.hay__filtros .buscar-admin { max-width: 460px; }
+.hay__leyenda { margin: 18px 0 0; font-size: 1rem; }
+.hay-muestra { display: inline-block; width: 22px; height: 22px; border-radius: 6px; margin-left: 10px; border: 2px solid var(--b); background: var(--f); }
+.hay-colegio > h2 { flex-wrap: wrap; }
+.hay-colegio__total { font-size: 1.05rem; font-weight: 600; }
+.hay-prendas { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.hay-prenda { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; break-inside: avoid; }
+.hay-prenda__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.hay-prenda__cab h3 { margin: 0; font-size: 1.25rem; }
+.hay-prenda__total { font-weight: 700; font-size: 1.05rem; }
+.hay-talles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
+.hay-talle { --f: #eef7f1; --b: #b9dcc6; display: grid; justify-items: center; gap: 2px; padding: 10px 6px; background: var(--f); border: 2px solid var(--b); border-radius: 12px; }
+.hay-talle--poco { --f: #fff6d6; --b: var(--amarillo); }
+.hay-talle--cero { --f: #fde8eb; --b: var(--rojo); }
+.hay-talle__t { font-size: .95rem; color: #44484f; font-weight: 600; }
+.hay-talle__n { font-size: 1.7rem; line-height: 1.1; }
+.hay-talle--cero .hay-talle__n { color: var(--rojo); }
+@media print {
+  .hay .admin__menu, .admin__menu, .explicacion { display: none !important; }
+  .admin__contenido { padding: 0 !important; margin: 0 !important; }
+  .hay-talle, .hay-muestra, .hay__numeros .caja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
