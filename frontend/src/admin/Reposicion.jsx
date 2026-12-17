@@ -75,8 +75,6 @@ export default function Reposicion() {
       )}
 
       <footer className="pf__firmas">
-        <div><span />Pidió</div>
-        <div><span />Recibió</div>
         <div><span />Fecha de entrega</div>
       </footer>
     </div>
