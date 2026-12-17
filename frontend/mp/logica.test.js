@@ -103,8 +103,10 @@ test('armarPreferencia: con vuelta agrega back_urls y auto_return', () => {
   assert.equal(p.auto_return, 'approved')
 })
 
-test('armarPreferencia: con vuelta guarda el pedido en el cobro; sin vuelta, no', () => {
-  const con = armarPreferencia(pedido, 'r', { vuelta: URL_TIENDA })
-  assert.deepEqual(JSON.parse(con.metadata.pedido_gem), pedido)
-  assert.equal(armarPreferencia(pedido, 'r').metadata, undefined)
+test('armarPreferencia: los datos del cliente no viajan a Mercado Pago', () => {
+  const conCliente = { ...pedido, cliente: { nombre: 'Ana Pérez', celular: '3815550001', direccion: 'Calle Falsa 123' } }
+  for (const p of [armarPreferencia(conCliente, 'r'), armarPreferencia(conCliente, 'r', { vuelta: URL_TIENDA })]) {
+    const enviado = JSON.stringify(p)
+    for (const dato of ['Ana Pérez', '3815550001', 'Calle Falsa']) assert.ok(!enviado.includes(dato), dato)
+  }
 })

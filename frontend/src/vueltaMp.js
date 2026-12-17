@@ -1,34 +1,45 @@
 // Vuelta desde Mercado Pago (solo en la página publicada: Mercado Pago no vuelve a localhost).
-// Antes de ir a pagar se guarda { ref, url } en CLAVE_PAGO; al volver, Mercado Pago agrega
-// ?…&preference_id=… a la dirección y main.jsx lo anota en CLAVE_VOLVIO para retomar el pago.
-export const CLAVE_PAGO = 'gem-mp-pago'
+// Al crear el cobro, la tienda lo anota en este navegador (localStorage, lo comparten sus pestañas)
+// con el pedido que se está pagando. Al volver, Mercado Pago agrega ?…&preference_id=… a la
+// dirección; main.jsx lo anota en CLAVE_VOLVIO (de esta pestaña) y la pantalla de pago busca el cobro.
+// El pedido no sale del navegador: Mercado Pago ni el servidor reciben los datos del cliente,
+// y un link de vuelta ajeno no confirma nada porque ese cobro no está anotado acá.
+export const CLAVE_COBROS = 'gem-mp-cobros'
 export const CLAVE_VOLVIO = 'gem-mp-volvio'
+const MAX_COBROS = 10
 
 export function preferenciaDeLaVuelta(search) {
   return new URLSearchParams(search).get('preference_id') || null
 }
 
-// Al volver se retoma el pago que dice Mercado Pago, aunque esta pestaña no lo haya guardado
-// (por ejemplo, si el pago se abrió en otra pestaña o en la app). El link para volver a pagar
-// solo se conoce si esta misma pestaña lo guardó antes de salir.
-export function retomarVuelta(volvio, guardadoTexto) {
-  if (!volvio) return null
-  let guardado = null
-  try { guardado = JSON.parse(guardadoTexto) } catch { /* sin link guardado */ }
-  const propio = guardado?.ref === volvio // esta pestaña creó este cobro, así que su pedido es el de este cobro
-  return { ref: volvio, url: propio ? guardado.url : null, vuelve: true, propio }
+function leerCobros(texto) {
+  try {
+    const lista = JSON.parse(texto)
+    return Array.isArray(lista) ? lista : []
+  } catch {
+    return []
+  }
 }
 
-// El pedido que se confirma: el que viajó dentro del cobro, o si no lo tiene, el de esta pestaña
-// (que llega null si esta pestaña no creó ese cobro).
-export function pedidoParaConfirmar(respuesta, datos) {
-  return respuesta.pedido || datos || null
+// Anota un cobro creado en este navegador ({ ref, url, datos }); guarda solo los últimos.
+export function anotarCobro(texto, cobro) {
+  return JSON.stringify([...leerCobros(texto).filter((c) => c.ref !== cobro.ref), cobro].slice(-MAX_COBROS))
+}
+
+export function quitarCobro(texto, ref) {
+  return JSON.stringify(leerCobros(texto).filter((c) => c.ref !== ref))
+}
+
+// El cobro al que volvió Mercado Pago, si se creó en este navegador; si no, null.
+export function cobroDeLaVuelta(volvio, texto) {
+  if (!volvio) return null
+  return leerCobros(texto).find((c) => c.ref === volvio) ?? null
 }
 
 // Se borra al confirmar, al volver al carrito y al empezar un pedido nuevo.
 export function olvidarPago() {
   try {
-    sessionStorage.removeItem(CLAVE_PAGO)
     sessionStorage.removeItem(CLAVE_VOLVIO)
+    sessionStorage.removeItem('gem-mp-pago') // clave de la versión anterior
   } catch { /* nada que borrar */ }
 }

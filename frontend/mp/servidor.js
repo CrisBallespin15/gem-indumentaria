@@ -6,15 +6,6 @@ import { armarPreferencia, elegirLink, estadoDelPago, vueltaPara } from './logic
 
 const API = 'https://api.mercadopago.com'
 
-// El pedido que se guardó en el cobro al crearlo (solo los cobros de la tienda publicada lo tienen).
-function pedidoGuardado(pref) {
-  try {
-    return JSON.parse(pref.metadata?.pedido_gem) || null
-  } catch {
-    return null
-  }
-}
-
 class ErrorHttp extends Error {
   constructor(status, mensaje) {
     super(mensaje)
@@ -65,10 +56,7 @@ export function crearServidorMp({ token, fetch = globalThis.fetch }) {
     if (!ref) throw new ErrorHttp(400, 'Falta la referencia del pago')
     const pref = await llamarMp(`/checkout/preferences/${encodeURIComponent(ref)}`)
     const busqueda = await llamarMp(`/v1/payments/search?external_reference=${encodeURIComponent(pref.external_reference)}&sort=date_created&criteria=desc`)
-    const estado = estadoDelPago(busqueda, pref.items?.[0]?.unit_price)
-    if (estado.estado !== 'aprobado') return estado
-    const pedido = pedidoGuardado(pref)
-    return pedido ? { ...estado, pedido } : estado
+    return estadoDelPago(busqueda, pref.items?.[0]?.unit_price)
   }
 
   async function responderA({ metodo, ruta, query, leerCuerpo, origen }) {

@@ -31,11 +31,13 @@ Pruebas automáticas de `vueltaPara`, de la preferencia con y sin vuelta, del se
 
 ## Corrección: la vuelta puede caer en otra pestaña
 
-En la primera prueba real, Mercado Pago volvió a una pestaña que no tenía el pedido (la página seguía con la versión anterior, que abría Mercado Pago en otra pestaña) y la tienda la mandó al carrito. Lo mismo puede pasar en el celular si el pago se abre en la app de Mercado Pago. Para que la vuelta muestre siempre el pedido confirmado:
+En la primera prueba real, Mercado Pago volvió a una pestaña que no tenía el pedido (la página seguía con la versión anterior en memoria, que abría Mercado Pago en otra pestaña) y la tienda la mandó al carrito. Para que la vuelta muestre el pedido confirmado en cualquier pestaña del mismo navegador:
 
-- Los cobros de la tienda publicada llevan el pedido adentro (`metadata.pedido_gem`, el JSON del pedido). Mercado Pago lo guarda y lo devuelve igual, y se probó con 12 prendas y acentos.
-- `/api/mp/pago` devuelve `pedido` junto con `aprobado`, y nunca con otro estado.
-- Al volver se retoma el `preference_id` que mandó Mercado Pago, aunque la pestaña no lo haya guardado. Se confirma con el pedido del cobro. Si el cobro no lo tiene (los viejos), se usa el de la pestaña, pero solo si esa pestaña creó ese cobro.
+- Al crear un cobro de la tienda publicada, la página lo anota en el navegador (`localStorage['gem-mp-cobros']`, los últimos 10) con su link y el pedido que se está pagando. Las pestañas de un mismo navegador lo comparten.
+- Al volver se retoma el `preference_id` que mandó Mercado Pago. Si ese cobro está anotado en este navegador, se confirma con su pedido cuando el servidor dice `aprobado`, y se borra la anotación.
+- Si no está anotado (un link de vuelta ajeno, u otro navegador), no se confirma nada: la pantalla muestra el número de pago y pide escribir por WhatsApp.
 - Un mismo pago confirma un solo pedido: si ya hay uno con ese `pagoMp`, se muestra ese.
 - En la web, la pantalla le consulta al servidor recién al volver de Mercado Pago, así confirma una sola pestaña. En la compu sigue consultando desde que hay link.
-- Empezar un pedido nuevo en el carrito borra el pago anterior guardado.
+- Empezar un pedido nuevo en el carrito borra la vuelta pendiente de la pestaña.
+
+**Por qué el pedido no viaja en el cobro:** se probó guardarlo en el cobro de Mercado Pago (`metadata`) para confirmar también desde otro navegador. La revisión de seguridad marcó dos problemas. Cualquiera con el número de un cobro pagado podía leer los datos del cliente desde `/api/mp/pago`. Y un link de vuelta armado con un cobro propio confirmaba un pedido ajeno en el navegador de otra persona. Con el pedido anotado solo en el navegador que lo creó, ni Mercado Pago ni el servidor reciben los datos del cliente, y un link ajeno no confirma nada. Se pierde confirmar desde otro navegador (por ejemplo, si el pago termina en la app de Mercado Pago y la vuelta abre otro navegador). En ese caso queda el número de pago para resolverlo por WhatsApp.

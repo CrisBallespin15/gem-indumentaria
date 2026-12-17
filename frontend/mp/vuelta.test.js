@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { preferenciaDeLaVuelta, retomarVuelta, pedidoParaConfirmar } from '../src/vueltaMp.js'
+import { preferenciaDeLaVuelta, anotarCobro, quitarCobro, cobroDeLaVuelta } from '../src/vueltaMp.js'
 
 test('preferenciaDeLaVuelta: toma el preference_id que agrega Mercado Pago', () => {
   assert.equal(preferenciaDeLaVuelta('?collection_id=1&collection_status=approved&status=approved&preference_id=123-abc&site_id=MLA'), '123-abc')
@@ -12,18 +12,29 @@ test('preferenciaDeLaVuelta: sin preference_id es null', () => {
   assert.equal(preferenciaDeLaVuelta('?preference_id='), null)
 })
 
-test('retomarVuelta: retoma el pago que volvió aunque esta pestaña no lo haya guardado', () => {
-  assert.equal(retomarVuelta(null, null), null)
-  assert.deepEqual(retomarVuelta('PREF-1', JSON.stringify({ ref: 'PREF-1', url: 'https://mp/1' })), { ref: 'PREF-1', url: 'https://mp/1', vuelve: true, propio: true })
-  assert.deepEqual(retomarVuelta('PREF-1', null), { ref: 'PREF-1', url: null, vuelve: true, propio: false })
-  assert.deepEqual(retomarVuelta('PREF-1', JSON.stringify({ ref: 'OTRO', url: 'https://mp/otro' })), { ref: 'PREF-1', url: null, vuelve: true, propio: false })
-  assert.deepEqual(retomarVuelta('PREF-1', '{roto'), { ref: 'PREF-1', url: null, vuelve: true, propio: false })
+const cobro = (ref) => ({ ref, url: `https://mp/${ref}`, datos: { total: 1, cliente: { nombre: 'Ana' } } })
+
+test('cobroDeLaVuelta: encuentra el cobro si se creó en este navegador', () => {
+  const anotados = anotarCobro(null, cobro('PREF-1'))
+  assert.deepEqual(cobroDeLaVuelta('PREF-1', anotados), cobro('PREF-1'))
 })
 
-test('pedidoParaConfirmar: primero el pedido guardado en el cobro, después el de la pestaña', () => {
-  const delCobro = { total: 1 }
-  const deLaPestana = { total: 2 }
-  assert.equal(pedidoParaConfirmar({ estado: 'aprobado', pedido: delCobro }, deLaPestana), delCobro)
-  assert.equal(pedidoParaConfirmar({ estado: 'aprobado' }, deLaPestana), deLaPestana)
-  assert.equal(pedidoParaConfirmar({ estado: 'aprobado' }, null), null)
+test('cobroDeLaVuelta: un link ajeno, sin vuelta o con la memoria rota no encuentra nada', () => {
+  const anotados = anotarCobro(null, cobro('PREF-1'))
+  assert.equal(cobroDeLaVuelta('DE-OTRO', anotados), null)
+  assert.equal(cobroDeLaVuelta(null, anotados), null)
+  assert.equal(cobroDeLaVuelta('PREF-1', '{roto'), null)
+  assert.equal(cobroDeLaVuelta('PREF-1', '{"no":"es lista"}'), null)
+})
+
+test('anotarCobro: guarda los últimos 10 y no repite; quitarCobro lo borra', () => {
+  let anotados = null
+  for (let i = 1; i <= 12; i++) anotados = anotarCobro(anotados, cobro(`P${i}`))
+  anotados = anotarCobro(anotados, { ...cobro('P12'), url: 'https://mp/nuevo' })
+  const lista = JSON.parse(anotados)
+  assert.equal(lista.length, 10)
+  assert.equal(cobroDeLaVuelta('P1', anotados), null)
+  assert.equal(cobroDeLaVuelta('P12', anotados).url, 'https://mp/nuevo')
+  assert.equal(cobroDeLaVuelta('P5', quitarCobro(anotados, 'P5')), null)
+  assert.equal(JSON.parse(quitarCobro(anotados, 'P5')).length, 9)
 })
