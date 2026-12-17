@@ -29,6 +29,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+        env:
+          # Servidor de pagos de prueba con Mercado Pago (sitio de Netlify).
+          # Sacando esta línea, la página vuelve al pago simulado.
+          VITE_MP_API: https://gentle-treacle-35c35c.netlify.app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
