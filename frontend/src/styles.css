@@ -995,6 +995,13 @@ p { line-height: 1.6; margin: 0 0 .9em; }
   font-size: 1.05rem; font-weight: 700; color: #e0e0e0; text-decoration: none; background: none; border: 1px solid #444; cursor: pointer;
 }
 .admin__pie a:hover, .admin__salir:hover { background: #333; color: #fff; }
+/* en pantallas bajas el menú no entra entero: barra para bajar hasta "Ajustes" y "Salir" */
+@media (min-width: 961px) {
+  .admin__menu { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #8a8a8a #2e2e2e; }
+  .admin__menu::-webkit-scrollbar { width: 12px; }
+  .admin__menu::-webkit-scrollbar-track { background: #2e2e2e; }
+  .admin__menu::-webkit-scrollbar-thumb { background: #8a8a8a; border-radius: 6px; border: 3px solid #2e2e2e; }
+}
 .admin__contenido { padding: 34px 40px 80px; max-width: 1240px; }
 .admin__cabeza h1 { font-size: clamp(1.9rem, 3vw, 2.4rem); }
 
