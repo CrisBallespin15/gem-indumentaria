@@ -35,6 +35,7 @@ En la primera prueba real, Mercado Pago volvió a una pestaña que no tenía el 
 
 - Al crear un cobro de la tienda publicada, la página lo anota en el navegador (`localStorage['gem-mp-cobros']`, los últimos 10) con su link y el pedido que se está pagando. Las pestañas de un mismo navegador lo comparten.
 - Al volver se retoma el `preference_id` que mandó Mercado Pago. Si ese cobro está anotado en este navegador, se confirma con su pedido cuando el servidor dice `aprobado`, y se borra la anotación.
+- La pestaña también guarda su copia (`sessionStorage['gem-mp-pago']`, `{ ref, url }`). Si el cobro no está anotado en el navegador pero esta pestaña lo creó, se confirma con el pedido de la pestaña. Pasó en la prueba desde el cel: el cobro lo creó una versión anterior de la página que seguía abierta y solo lo guardaba en la pestaña. También cubre un navegador que no deja usar `localStorage`.
 - Si no está anotado (un link de vuelta ajeno, u otro navegador), no se confirma nada: la pantalla muestra el número de pago y pide escribir por WhatsApp.
 - Un mismo pago confirma un solo pedido: si ya hay uno con ese `pagoMp`, se muestra ese.
 - En la web, la pantalla le consulta al servidor recién al volver de Mercado Pago, así confirma una sola pestaña. En la compu sigue consultando desde que hay link.

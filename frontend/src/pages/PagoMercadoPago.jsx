@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore, pesos, MEDIOS } from '../store'
 import { MP_API } from '../mpApi'
-import { CLAVE_COBROS, CLAVE_VOLVIO, anotarCobro, quitarCobro, cobroDeLaVuelta, olvidarPago } from '../vueltaMp'
+import { CLAVE_COBROS, CLAVE_VOLVIO, CLAVE_PAGO, anotarCobro, quitarCobro, cobroDeLaVuelta, olvidarPago } from '../vueltaMp'
 
 const CADA_MS = 3000
 
@@ -21,7 +21,7 @@ function guardarCobros(texto) {
 function retomar() {
   const volvio = leerSesion(CLAVE_VOLVIO)
   if (!volvio) return null
-  const cobro = cobroDeLaVuelta(volvio, leerCobros())
+  const cobro = cobroDeLaVuelta(volvio, leerCobros(), { pago: leerSesion(CLAVE_PAGO), checkout: leerSesion('gem-checkout') })
   return { ref: volvio, url: cobro?.url ?? null, vuelve: true, datos: cobro?.datos ?? null }
 }
 
@@ -48,7 +48,10 @@ export default function PagoMercadoPago({ datos }) {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((l) => {
         if (ignorar) return
-        if (l.vuelve) guardarCobros(anotarCobro(leerCobros(), { ref: l.ref, url: l.url, datos }))
+        if (l.vuelve) {
+          guardarCobros(anotarCobro(leerCobros(), { ref: l.ref, url: l.url, datos }))
+          try { sessionStorage.setItem(CLAVE_PAGO, JSON.stringify({ ref: l.ref, url: l.url })) } catch { /* sin sessionStorage */ }
+        }
         setLink({ ...l, datos })
         setFase('listo')
       })

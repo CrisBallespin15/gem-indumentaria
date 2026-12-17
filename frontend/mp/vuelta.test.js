@@ -38,3 +38,23 @@ test('anotarCobro: guarda los últimos 10 y no repite; quitarCobro lo borra', ()
   assert.equal(cobroDeLaVuelta('P5', quitarCobro(anotados, 'P5')), null)
   assert.equal(JSON.parse(quitarCobro(anotados, 'P5')).length, 9)
 })
+
+test('cobroDeLaVuelta: si no está anotado, usa el pedido de la pestaña que creó ese cobro', () => {
+  const datos = { total: 22050, cliente: { nombre: 'Ana' } }
+  const pestana = { pago: JSON.stringify({ ref: 'PREF-1', url: 'https://mp/1', vuelve: true }), checkout: JSON.stringify(datos) }
+  assert.deepEqual(cobroDeLaVuelta('PREF-1', null, pestana), { ref: 'PREF-1', url: 'https://mp/1', datos })
+})
+
+test('cobroDeLaVuelta: la pestaña no sirve si creó otro cobro, si no tiene pedido o si está rota', () => {
+  const checkout = JSON.stringify({ total: 1 })
+  assert.equal(cobroDeLaVuelta('PREF-1', null, { pago: JSON.stringify({ ref: 'OTRO' }), checkout }), null)
+  assert.equal(cobroDeLaVuelta('PREF-1', null, { pago: JSON.stringify({ ref: 'PREF-1' }), checkout: null }), null)
+  assert.equal(cobroDeLaVuelta('PREF-1', null, { pago: '{roto', checkout }), null)
+  assert.equal(cobroDeLaVuelta('PREF-1', null, { pago: null, checkout }), null)
+})
+
+test('cobroDeLaVuelta: lo anotado en el navegador gana sobre la pestaña', () => {
+  const anotados = anotarCobro(null, cobro('PREF-1'))
+  const pestana = { pago: JSON.stringify({ ref: 'PREF-1', url: 'https://mp/viejo' }), checkout: JSON.stringify({ total: 999 }) }
+  assert.deepEqual(cobroDeLaVuelta('PREF-1', anotados, pestana), cobro('PREF-1'))
+})

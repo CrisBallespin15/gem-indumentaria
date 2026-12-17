@@ -6,19 +6,24 @@
 // y un link de vuelta ajeno no confirma nada porque ese cobro no está anotado acá.
 export const CLAVE_COBROS = 'gem-mp-cobros'
 export const CLAVE_VOLVIO = 'gem-mp-volvio'
+export const CLAVE_PAGO = 'gem-mp-pago' // copia en la pestaña: { ref, url } del último cobro que creó
 const MAX_COBROS = 10
 
 export function preferenciaDeLaVuelta(search) {
   return new URLSearchParams(search).get('preference_id') || null
 }
 
-function leerCobros(texto) {
+function leerJson(texto) {
   try {
-    const lista = JSON.parse(texto)
-    return Array.isArray(lista) ? lista : []
+    return JSON.parse(texto)
   } catch {
-    return []
+    return null
   }
+}
+
+function leerCobros(texto) {
+  const lista = leerJson(texto)
+  return Array.isArray(lista) ? lista : []
 }
 
 // Anota un cobro creado en este navegador ({ ref, url, datos }); guarda solo los últimos.
@@ -30,16 +35,24 @@ export function quitarCobro(texto, ref) {
   return JSON.stringify(leerCobros(texto).filter((c) => c.ref !== ref))
 }
 
-// El cobro al que volvió Mercado Pago, si se creó en este navegador; si no, null.
-export function cobroDeLaVuelta(volvio, texto) {
+// El cobro al que volvió Mercado Pago ({ ref, url, datos }), o null si no se creó acá:
+// 1. el anotado en este navegador (sirve desde cualquier pestaña);
+// 2. si no, el de esta pestaña, solo si ella creó ese cobro (`pestana.pago`, CLAVE_PAGO)
+//    y tiene su pedido (`pestana.checkout`). Pasa si el cobro lo creó una versión anterior
+//    de la página que seguía abierta, o si el navegador no deja usar localStorage.
+export function cobroDeLaVuelta(volvio, texto, pestana = {}) {
   if (!volvio) return null
-  return leerCobros(texto).find((c) => c.ref === volvio) ?? null
+  const anotado = leerCobros(texto).find((c) => c.ref === volvio)
+  if (anotado) return anotado
+  const pago = leerJson(pestana.pago)
+  const datos = leerJson(pestana.checkout)
+  return pago?.ref === volvio && datos ? { ref: volvio, url: pago.url ?? null, datos } : null
 }
 
 // Se borra al confirmar, al volver al carrito y al empezar un pedido nuevo.
 export function olvidarPago() {
   try {
     sessionStorage.removeItem(CLAVE_VOLVIO)
-    sessionStorage.removeItem('gem-mp-pago') // clave de la versión anterior
+    sessionStorage.removeItem(CLAVE_PAGO)
   } catch { /* nada que borrar */ }
 }
