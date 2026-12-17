@@ -1,19 +1,34 @@
 import { useNavigate, Navigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore, pesos, MEDIOS } from '../store'
+import PagoMercadoPago from './PagoMercadoPago'
+import { MP_API } from '../mpApi'
 
-// En la versión final este paso redirige al checkout de Mercado Pago.
-// El pedido se confirma recién cuando Mercado Pago avisa que el pago se acreditó.
+// Si corre el servidor de prueba de Mercado Pago (npm run dev + clave en .env.local), se cobra con Mercado Pago.
+// Si no (la página publicada, o sin clave), queda la simulación.
+// En la versión final el pedido se confirma recién cuando Mercado Pago avisa que el pago se acreditó.
 export default function PagoSimulado() {
   const { confirmarPedido } = useStore()
   const nav = useNavigate()
   const [error, setError] = useState('')
   const [procesando, setProcesando] = useState(false)
+  const [modo, setModo] = useState('cargando') // cargando | mp | simulado
   const [datos] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem('gem-checkout')) } catch { return null }
   })
 
+  useEffect(() => {
+    let ignorar = false
+    fetch(`${MP_API}/estado`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((e) => { if (!ignorar) setModo(e?.listo ? 'mp' : 'simulado') })
+      .catch(() => { if (!ignorar) setModo('simulado') })
+    return () => { ignorar = true }
+  }, [])
+
   if (!datos) return <Navigate to="/carrito" replace />
+  if (modo === 'cargando') return <section className="contenedor seccion pasarela"><div className="caja"><p className="tenue">Preparando el pago…</p></div></section>
+  if (modo === 'mp') return <PagoMercadoPago datos={datos} />
 
   function aprobar() {
     setProcesando(true)

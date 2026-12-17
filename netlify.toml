@@ -1,0 +1,7 @@
+# Sitio de Netlify que solo sirve el cobro de prueba con Mercado Pago (/api/mp/*).
+# La tienda sigue publicándose en GitHub Pages desde frontend/.
+[build]
+  publish = "netlify/publico"
+
+[functions]
+  directory = "netlify/functions"
