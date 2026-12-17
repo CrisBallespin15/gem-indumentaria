@@ -27,8 +27,8 @@ function falsoFetch(rutas) {
   return { fetch, llamadas }
 }
 
-const atender = (servidor, metodo, ruta, { query = '', cuerpo } = {}) =>
-  servidor.atender({ metodo, ruta, query: new URLSearchParams(query), leerCuerpo: async () => cuerpo })
+const atender = (servidor, metodo, ruta, { query = '', cuerpo, origen } = {}) =>
+  servidor.atender({ metodo, ruta, query: new URLSearchParams(query), leerCuerpo: async () => cuerpo, origen })
 
 test('estado: listo con clave de prueba', async () => {
   const { fetch } = falsoFetch({ 'GET /users/me': [200, usuarioPrueba] })
@@ -64,7 +64,8 @@ test('preferencia: devuelve el id de la preferencia como ref', async () => {
     'POST /checkout/preferences': [201, { id: 'PREF-1', init_point: 'https://mp/redirect', sandbox_init_point: 'https://mp/sandbox' }],
   })
   const r = await atender(crearServidorMp({ token: 'APP_USR-x', fetch }), 'POST', '/preferencia', { cuerpo: pedido })
-  assert.deepEqual(r, { status: 200, datos: { ref: 'PREF-1', url: 'https://mp/redirect' } })
+  assert.deepEqual(r, { status: 200, datos: { ref: 'PREF-1', url: 'https://mp/redirect', vuelve: false } })
+  assert.equal(llamadas.find((l) => l.ruta === '/checkout/preferences').cuerpo.back_urls, undefined)
   const enviado = llamadas.find((l) => l.ruta === '/checkout/preferences').cuerpo
   assert.equal(typeof enviado.external_reference, 'string')
   assert.ok(enviado.external_reference.length > 0)
@@ -95,4 +96,16 @@ test('ruta desconocida es 404', async () => {
   const { fetch } = falsoFetch({})
   const r = await atender(crearServidorMp({ token: 'APP_USR-x', fetch }), 'GET', '/otra')
   assert.equal(r.status, 404)
+})
+
+test('preferencia: desde la tienda publicada arma la vuelta', async () => {
+  const { fetch, llamadas } = falsoFetch({
+    'GET /users/me': [200, usuarioPrueba],
+    'POST /checkout/preferences': [201, { id: 'PREF-2', init_point: 'https://mp/redirect' }],
+  })
+  const r = await atender(crearServidorMp({ token: 'APP_USR-x', fetch }), 'POST', '/preferencia', { cuerpo: pedido, origen: 'https://crisballespin15.github.io' })
+  assert.deepEqual(r.datos, { ref: 'PREF-2', url: 'https://mp/redirect', vuelve: true })
+  const enviado = llamadas.find((l) => l.ruta === '/checkout/preferences').cuerpo
+  assert.equal(enviado.back_urls.success, 'https://crisballespin15.github.io/gem-indumentaria/')
+  assert.equal(enviado.auto_return, 'approved')
 })

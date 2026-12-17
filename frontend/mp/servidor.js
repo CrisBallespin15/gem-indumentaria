@@ -2,7 +2,7 @@
 // No guarda nada entre consultas: la ref es el id de la preferencia y el monto se lee de Mercado Pago.
 // Solo trabaja con claves de cuentas de prueba, porque los precios llegan desde el navegador.
 import { randomUUID } from 'node:crypto'
-import { armarPreferencia, elegirLink, estadoDelPago } from './logica.js'
+import { armarPreferencia, elegirLink, estadoDelPago, vueltaPara } from './logica.js'
 
 const API = 'https://api.mercadopago.com'
 
@@ -40,16 +40,16 @@ export function crearServidorMp({ token, fetch = globalThis.fetch }) {
     return esPrueba
   }
 
-  async function crearPreferencia(pedido) {
+  async function crearPreferencia(pedido, vuelta) {
     if (!(await claveDePrueba())) throw new ErrorHttp(503, 'Solo se aceptan claves de prueba')
     let cuerpo
     try {
-      cuerpo = armarPreferencia(pedido, randomUUID())
+      cuerpo = armarPreferencia(pedido, randomUUID(), { vuelta })
     } catch (e) {
       throw new ErrorHttp(400, e.message)
     }
     const pref = await llamarMp('/checkout/preferences', { method: 'POST', body: JSON.stringify(cuerpo) })
-    return { ref: pref.id, url: elegirLink(pref, token) }
+    return { ref: pref.id, url: elegirLink(pref, token), vuelve: Boolean(vuelta) }
   }
 
   async function consultarPago(ref) {
@@ -59,7 +59,7 @@ export function crearServidorMp({ token, fetch = globalThis.fetch }) {
     return estadoDelPago(busqueda, pref.items?.[0]?.unit_price)
   }
 
-  async function responderA({ metodo, ruta, query, leerCuerpo }) {
+  async function responderA({ metodo, ruta, query, leerCuerpo, origen }) {
     const r = ruta.replace(/\/+$/, '')
     if (metodo === 'GET' && r === '/estado') return { listo: await claveDePrueba() }
     if (metodo === 'POST' && r === '/preferencia') {
@@ -69,7 +69,7 @@ export function crearServidorMp({ token, fetch = globalThis.fetch }) {
       } catch {
         throw new ErrorHttp(400, 'El pedido no es JSON')
       }
-      return crearPreferencia(pedido)
+      return crearPreferencia(pedido, vueltaPara(origen))
     }
     if (metodo === 'GET' && r === '/pago') return consultarPago(query.get('ref'))
     throw new ErrorHttp(404, 'No existe')

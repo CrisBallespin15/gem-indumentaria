@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { armarPreferencia, elegirLink, estadoDelPago, cabecerasCors } from './logica.js'
+import { armarPreferencia, elegirLink, estadoDelPago, cabecerasCors, vueltaPara, URL_TIENDA } from './logica.js'
 
 const pedido = {
   items: [{ nombre: 'Chomba', colegio: 'San José', talle: '10', cant: 2, precio: 15000 }],
@@ -87,4 +87,18 @@ test('cabecerasCors: no permite otros orígenes', () => {
     assert.equal(h['Access-Control-Allow-Origin'], undefined)
     assert.equal(h.Vary, 'Origin')
   }
+})
+
+test('vueltaPara: solo la tienda publicada recibe vuelta', () => {
+  assert.equal(vueltaPara('https://crisballespin15.github.io'), 'https://crisballespin15.github.io/gem-indumentaria/')
+  assert.equal(URL_TIENDA, 'https://crisballespin15.github.io/gem-indumentaria/')
+  for (const origen of ['http://localhost:5173', 'https://evil.example', 'https://crisballespin15.github.io.evil.com', null, undefined]) {
+    assert.equal(vueltaPara(origen), undefined)
+  }
+})
+
+test('armarPreferencia: con vuelta agrega back_urls y auto_return', () => {
+  const p = armarPreferencia(pedido, 'r', { vuelta: URL_TIENDA })
+  assert.deepEqual(p.back_urls, { success: URL_TIENDA, failure: URL_TIENDA, pending: URL_TIENDA })
+  assert.equal(p.auto_return, 'approved')
 })

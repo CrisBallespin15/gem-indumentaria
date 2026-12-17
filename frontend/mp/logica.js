@@ -9,7 +9,7 @@ const PENDIENTES = ['pending', 'in_process', 'authorized', 'in_mediation']
 const RECHAZADOS = ['rejected', 'cancelled', 'refunded', 'charged_back']
 
 // Cuerpo de POST https://api.mercadopago.com/checkout/preferences
-export function armarPreferencia(pedido, ref) {
+export function armarPreferencia(pedido, ref, { vuelta } = {}) {
   const total = Number(pedido?.total)
   if (!Array.isArray(pedido?.items) || !pedido.items.length || !(total > 0)) throw new Error('Pedido inválido')
 
@@ -31,6 +31,8 @@ export function armarPreferencia(pedido, ref) {
     payment_methods: pedido.medioPago === 'mp_dinero'
       ? { excluded_payment_types: SOLO_DINERO_EN_CUENTA.map((id) => ({ id })), installments: 1 }
       : { installments: CUOTAS_MAXIMAS },
+    // Solo para la tienda publicada: Mercado Pago no permite volver a localhost.
+    ...(vuelta && { back_urls: { success: vuelta, failure: vuelta, pending: vuelta }, auto_return: 'approved' }),
   }
 }
 
@@ -56,6 +58,7 @@ export function estadoDelPago(busqueda, montoEsperado) {
 
 // Quién puede llamar al servidor desde el navegador: la tienda publicada y la compu de desarrollo.
 const ORIGEN_TIENDA = 'https://crisballespin15.github.io'
+export const URL_TIENDA = 'https://crisballespin15.github.io/gem-indumentaria/'
 const ORIGEN_LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
 
 export function cabecerasCors(origen) {
@@ -67,4 +70,9 @@ export function cabecerasCors(origen) {
     'Access-Control-Allow-Headers': 'Content-Type',
     Vary: 'Origin',
   }
+}
+
+// A dónde vuelve Mercado Pago después de pagar: solo a la tienda publicada, nunca a otro sitio.
+export function vueltaPara(origen) {
+  return origen === ORIGEN_TIENDA ? URL_TIENDA : undefined
 }

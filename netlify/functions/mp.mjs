@@ -18,6 +18,7 @@ export default async (req) => {
     ruta: url.pathname.replace(/^\/api\/mp/, ''),
     query: url.searchParams,
     leerCuerpo: () => req.json(),
+    origen: req.headers.get('origin'),
   })
   return Response.json(datos, { status, headers: cors })
 }

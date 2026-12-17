@@ -12,7 +12,7 @@ export default function mercadoPagoDev(token) {
       server.middlewares.use('/api/mp', (req, res) => {
         const url = new URL(req.url, 'http://localhost')
         servidor
-          .atender({ metodo: req.method, ruta: url.pathname, query: url.searchParams, leerCuerpo: () => leerJson(req) })
+          .atender({ metodo: req.method, ruta: url.pathname, query: url.searchParams, leerCuerpo: () => leerJson(req), origen: req.headers.origin })
           .then(({ status, datos }) => {
             res.statusCode = status
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
