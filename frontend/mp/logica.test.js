@@ -102,3 +102,9 @@ test('armarPreferencia: con vuelta agrega back_urls y auto_return', () => {
   assert.deepEqual(p.back_urls, { success: URL_TIENDA, failure: URL_TIENDA, pending: URL_TIENDA })
   assert.equal(p.auto_return, 'approved')
 })
+
+test('armarPreferencia: con vuelta guarda el pedido en el cobro; sin vuelta, no', () => {
+  const con = armarPreferencia(pedido, 'r', { vuelta: URL_TIENDA })
+  assert.deepEqual(JSON.parse(con.metadata.pedido_gem), pedido)
+  assert.equal(armarPreferencia(pedido, 'r').metadata, undefined)
+})

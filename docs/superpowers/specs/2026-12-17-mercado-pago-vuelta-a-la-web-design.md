@@ -28,3 +28,14 @@ En la página publicada, cuando se termina de pagar, Mercado Pago tiene que volv
 ## Cómo se prueba
 
 Pruebas automáticas de `vueltaPara`, de la preferencia con y sin vuelta, del servidor según el origen y de la lectura de la vuelta. En la compu sigue la otra pestaña. En la web, la preferencia creada tiene `back_urls` y `auto_return` (se lee de Mercado Pago), y el botón no abre otra pestaña. El pago completo lo hace Cris desde el cel, con la tienda abierta en incógnito.
+
+## Corrección: la vuelta puede caer en otra pestaña
+
+En la primera prueba real, Mercado Pago volvió a una pestaña que no tenía el pedido (la página seguía con la versión anterior, que abría Mercado Pago en otra pestaña) y la tienda la mandó al carrito. Lo mismo puede pasar en el celular si el pago se abre en la app de Mercado Pago. Para que la vuelta muestre siempre el pedido confirmado:
+
+- Los cobros de la tienda publicada llevan el pedido adentro (`metadata.pedido_gem`, el JSON del pedido). Mercado Pago lo guarda y lo devuelve igual, y se probó con 12 prendas y acentos.
+- `/api/mp/pago` devuelve `pedido` junto con `aprobado`, y nunca con otro estado.
+- Al volver se retoma el `preference_id` que mandó Mercado Pago, aunque la pestaña no lo haya guardado. Se confirma con el pedido del cobro. Si el cobro no lo tiene (los viejos), se usa el de la pestaña, pero solo si esa pestaña creó ese cobro.
+- Un mismo pago confirma un solo pedido: si ya hay uno con ese `pagoMp`, se muestra ese.
+- En la web, la pantalla le consulta al servidor recién al volver de Mercado Pago, así confirma una sola pestaña. En la compu sigue consultando desde que hay link.
+- Empezar un pedido nuevo en el carrito borra el pago anterior guardado.

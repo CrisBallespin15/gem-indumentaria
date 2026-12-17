@@ -2,25 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore, pesos, MEDIOS } from '../store'
 import { MP_API } from '../mpApi'
-import { CLAVE_PAGO, CLAVE_VOLVIO } from '../vueltaMp'
+import { CLAVE_PAGO, CLAVE_VOLVIO, retomarVuelta, pedidoParaConfirmar, olvidarPago } from '../vueltaMp'
 
 const CADA_MS = 3000
 
-// Si volvimos de Mercado Pago con el mismo pago que se guardó antes de salir, se retoma ese.
-function pagoParaRetomar() {
-  try {
-    const guardado = JSON.parse(sessionStorage.getItem(CLAVE_PAGO))
-    return guardado?.ref && guardado.ref === sessionStorage.getItem(CLAVE_VOLVIO) ? guardado : null
-  } catch {
-    return null
-  }
-}
-
-function olvidarPago() {
-  try {
-    sessionStorage.removeItem(CLAVE_PAGO)
-    sessionStorage.removeItem(CLAVE_VOLVIO)
-  } catch { /* nada que borrar */ }
+function leer(clave) {
+  try { return sessionStorage.getItem(clave) } catch { return null }
 }
 
 // Cobro de prueba con Mercado Pago.
@@ -28,17 +15,19 @@ function olvidarPago() {
 // - Compu (npm run dev): Mercado Pago no puede volver a localhost, así que se paga en otra pestaña.
 // En los dos casos la tienda le pregunta al servidor cada 3 segundos si el pago ya se aprobó,
 // y confirma el pedido recién con esa respuesta (no con lo que diga la dirección).
+// Al volver de Mercado Pago, `datos` puede faltar (la vuelta cayó en otra pestaña o salió de la app):
+// entonces se confirma con el pedido que viajó dentro del cobro.
 export default function PagoMercadoPago({ datos }) {
-  const { confirmarPedido } = useStore()
+  const { confirmarPedido, pedidos } = useStore()
   const nav = useNavigate()
-  const [retomado] = useState(pagoParaRetomar)
+  const [retomado] = useState(() => retomarVuelta(leer(CLAVE_VOLVIO), leer(CLAVE_PAGO)))
   const [link, setLink] = useState(retomado) // { ref, url, vuelve }
   const [fase, setFase] = useState(retomado ? 'esperando' : 'creando') // creando | listo | esperando | fin
   const [aviso, setAviso] = useState('')
   const confirmado = useRef(false)
 
   useEffect(() => {
-    if (retomado) return
+    if (retomado || !datos) return
     let ignorar = false
     fetch(`${MP_API}/preferencia`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -47,7 +36,7 @@ export default function PagoMercadoPago({ datos }) {
         if (l.vuelve) {
           try { sessionStorage.setItem(CLAVE_PAGO, JSON.stringify({ ref: l.ref, url: l.url, vuelve: true })) } catch { /* sin sessionStorage */ }
         }
-        setLink(l)
+        setLink({ ...l, propio: true })
         setFase('listo')
       })
       .catch(() => {
@@ -59,9 +48,11 @@ export default function PagoMercadoPago({ datos }) {
   }, [datos, retomado])
 
   useEffect(() => {
-    // Se consulta desde que hay link, no recién al tocarlo: si lo abren con clic del medio
+    // En la web se consulta recién al volver de Mercado Pago, así confirma una sola pestaña.
+    // En la compu se consulta desde que hay link, no recién al tocarlo: si lo abren con clic del medio
     // o "abrir en pestaña nueva", el onClick no corre y el pago quedaría sin confirmar.
-    if (!link || (fase !== 'listo' && fase !== 'esperando')) return
+    const consultar = fase === 'esperando' || (fase === 'listo' && !link?.vuelve)
+    if (!link || !consultar) return
     const id = setInterval(async () => {
       let r
       try {
@@ -74,7 +65,19 @@ export default function PagoMercadoPago({ datos }) {
         confirmado.current = true
         clearInterval(id)
         olvidarPago()
-        const pedido = confirmarPedido({ ...datos, pagoMp: r.pagoId })
+        const yaConfirmado = pedidos.find((p) => p.pagoMp === r.pagoId)
+        if (yaConfirmado) {
+          sessionStorage.removeItem('gem-checkout')
+          nav(`/pedido/${yaConfirmado.numero}`, { replace: true })
+          return
+        }
+        const base = pedidoParaConfirmar(r, !link.vuelve || link.propio ? datos : null)
+        if (!base) {
+          setFase('fin')
+          setAviso(`Se acreditó tu pago (n° ${r.pagoId}). Escribinos por WhatsApp con ese número y te confirmamos el pedido.`)
+          return
+        }
+        const pedido = confirmarPedido({ ...base, pagoMp: r.pagoId })
         if (pedido?.error) {
           setFase('fin')
           setAviso(`Se acreditó tu pago (n° ${r.pagoId}), pero mientras pagabas se agotó alguna prenda. Escribinos por WhatsApp y lo resolvemos.`)
@@ -93,17 +96,21 @@ export default function PagoMercadoPago({ datos }) {
       }
     }, CADA_MS)
     return () => clearInterval(id)
-  }, [fase, link, datos, confirmarPedido, nav])
+  }, [fase, link, datos, pedidos, confirmarPedido, nav])
 
-  const hayLink = link && (fase === 'listo' || fase === 'esperando')
+  const hayLink = link?.url && (fase === 'listo' || fase === 'esperando')
   const mismaPestana = Boolean(link?.vuelve)
 
   return (
     <section className="contenedor seccion pasarela">
       <div className="caja">
         <p className="estado-pago estado-pago--sim">Mercado Pago · modo prueba</p>
-        <h1>Pagar {pesos(datos.total)}</h1>
-        <p className="tenue">{MEDIOS[datos.medioPago]}{datos.cuotas > 1 ? ` · ${datos.cuotas} cuotas` : ''}</p>
+        {datos ? (
+          <>
+            <h1>Pagar {pesos(datos.total)}</h1>
+            <p className="tenue">{MEDIOS[datos.medioPago]}{datos.cuotas > 1 ? ` · ${datos.cuotas} cuotas` : ''}</p>
+          </>
+        ) : <h1>Tu pago con Mercado Pago</h1>}
         {fase === 'creando' && <p className="nota">Preparando el pago…</p>}
         {fase === 'listo' && (
           <p className="nota">{mismaPestana

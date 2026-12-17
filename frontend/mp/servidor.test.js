@@ -109,3 +109,27 @@ test('preferencia: desde la tienda publicada arma la vuelta', async () => {
   assert.equal(enviado.back_urls.success, 'https://crisballespin15.github.io/gem-indumentaria/')
   assert.equal(enviado.auto_return, 'approved')
 })
+
+test('pago: aprobado devuelve el pedido guardado en el cobro', async () => {
+  const guardado = { items: [{ nombre: 'Chomba', cant: 1, precio: 30000 }], total: 30000, cliente: { nombre: 'Ana' } }
+  const { fetch } = falsoFetch({
+    'GET /checkout/preferences/PREF-1': [200, { id: 'PREF-1', external_reference: 'EXT-1', items: [{ unit_price: 30000 }], metadata: { pedido_gem: JSON.stringify(guardado) } }],
+    'GET /v1/payments/search': [200, { results: [{ id: 7, status: 'approved', transaction_amount: 30000 }] }],
+  })
+  const r = await atender(crearServidorMp({ token: 'APP_USR-x', fetch }), 'GET', '/pago', { query: 'ref=PREF-1' })
+  assert.deepEqual(r.datos, { estado: 'aprobado', pagoId: 7, pedido: guardado })
+})
+
+test('pago: sin aprobar, o con el pedido roto, no devuelve pedido', async () => {
+  const pref = (metadata) => [200, { id: 'PREF-1', external_reference: 'EXT-1', items: [{ unit_price: 30000 }], metadata }]
+  const rechazado = falsoFetch({
+    'GET /checkout/preferences/PREF-1': pref({ pedido_gem: JSON.stringify({ total: 30000 }) }),
+    'GET /v1/payments/search': [200, { results: [{ id: 8, status: 'rejected', transaction_amount: 30000 }] }],
+  })
+  assert.deepEqual((await atender(crearServidorMp({ token: 'APP_USR-x', fetch: rechazado.fetch }), 'GET', '/pago', { query: 'ref=PREF-1' })).datos, { estado: 'rechazado' })
+  const roto = falsoFetch({
+    'GET /checkout/preferences/PREF-1': pref({ pedido_gem: '{roto' }),
+    'GET /v1/payments/search': [200, { results: [{ id: 9, status: 'approved', transaction_amount: 30000 }] }],
+  })
+  assert.deepEqual((await atender(crearServidorMp({ token: 'APP_USR-x', fetch: roto.fetch }), 'GET', '/pago', { query: 'ref=PREF-1' })).datos, { estado: 'aprobado', pagoId: 9 })
+})

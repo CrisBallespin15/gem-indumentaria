@@ -32,7 +32,12 @@ export function armarPreferencia(pedido, ref, { vuelta } = {}) {
       ? { excluded_payment_types: SOLO_DINERO_EN_CUENTA.map((id) => ({ id })), installments: 1 }
       : { installments: CUOTAS_MAXIMAS },
     // Solo para la tienda publicada: Mercado Pago no permite volver a localhost.
-    ...(vuelta && { back_urls: { success: vuelta, failure: vuelta, pending: vuelta }, auto_return: 'approved' }),
+    // El pedido viaja dentro del cobro para confirmarlo aunque la vuelta caiga en otra pestaña.
+    ...(vuelta && {
+      back_urls: { success: vuelta, failure: vuelta, pending: vuelta },
+      auto_return: 'approved',
+      metadata: { pedido_gem: JSON.stringify(pedido) },
+    }),
   }
 }
 

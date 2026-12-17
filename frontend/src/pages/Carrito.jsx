@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore, pesos, calcularTotales, fechaEntrega, fechaLarga } from '../store'
 import Prenda from '../components/Prenda'
+import { olvidarPago } from '../vueltaMp'
 
 export default function Carrito() {
   const { carrito, producto, colegio, cambiarCant, config } = useStore()
@@ -42,6 +43,7 @@ export default function Carrito() {
       items: items.map(({ productId, nombre, colegio, talle, cant, precio }) => ({ productId, nombre, colegio, talle, cant, precio })),
       ...tot,
     }
+    olvidarPago() // pedido nuevo: no se retoma un pago anterior de Mercado Pago
     sessionStorage.setItem('gem-checkout', JSON.stringify(datos))
     nav('/pago')
   }

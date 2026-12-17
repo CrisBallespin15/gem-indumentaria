@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useStore, pesos, MEDIOS } from '../store'
 import PagoMercadoPago from './PagoMercadoPago'
 import { MP_API } from '../mpApi'
+import { CLAVE_VOLVIO } from '../vueltaMp'
 
 // Si corre el servidor de prueba de Mercado Pago (npm run dev + clave en .env.local), se cobra con Mercado Pago.
 // Si no (la página publicada, o sin clave), queda la simulación.
@@ -17,6 +18,11 @@ export default function PagoSimulado() {
     try { return JSON.parse(sessionStorage.getItem('gem-checkout')) } catch { return null }
   })
 
+  // Si volvimos de Mercado Pago, la pantalla de pago confirma aunque esta pestaña no tenga el pedido.
+  const [volvio] = useState(() => {
+    try { return sessionStorage.getItem(CLAVE_VOLVIO) } catch { return null }
+  })
+
   useEffect(() => {
     let ignorar = false
     fetch(`${MP_API}/estado`)
@@ -26,9 +32,10 @@ export default function PagoSimulado() {
     return () => { ignorar = true }
   }, [])
 
-  if (!datos) return <Navigate to="/carrito" replace />
+  if (!datos && !volvio) return <Navigate to="/carrito" replace />
   if (modo === 'cargando') return <section className="contenedor seccion pasarela"><div className="caja"><p className="tenue">Preparando el pago…</p></div></section>
   if (modo === 'mp') return <PagoMercadoPago datos={datos} />
+  if (!datos) return <Navigate to="/carrito" replace />
 
   function aprobar() {
     setProcesando(true)
