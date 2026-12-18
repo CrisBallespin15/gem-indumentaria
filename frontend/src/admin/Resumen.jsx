@@ -28,7 +28,7 @@ function Ranking({ filas, formato = (v) => v }) {
   return (
     <ol className="top-lista">
       {filas.map((f) => (
-        <li key={f.nombre}>
+        <li key={f.nombre + '|' + (f.detalle || '')}>
           <div className="top-lista__texto"><span>{f.nombre}</span>{f.detalle && <small>{f.detalle}</small>}</div>
           <div className="top-lista__barra"><span style={{ width: `${(f.valor / max) * 100}%` }} /></div>
           <b>{formato(f.valor)}</b>
@@ -36,6 +36,83 @@ function Ranking({ filas, formato = (v) => v }) {
       ))}
       {!filas.length && <li className="tenue">Sin ventas en este período.</li>}
     </ol>
+  )
+}
+
+const corto = (t) => t.split(' ')[0]
+
+// Qué prenda y qué talle se vende más, por colegio (o de todos juntos).
+// Cada prenda muestra su talle más vendido y el detalle de cada talle.
+function TallesPorColegio({ pedidos, nombrePeriodo }) {
+  const { colegios } = useStore()
+  const porColegio = {}
+  pedidos.forEach((p) => p.items.forEach((i) => {
+    const c = (porColegio[i.colegio] ||= {})
+    const pr = (c[i.nombre] ||= { total: 0, talles: {} })
+    pr.total += i.cant
+    pr.talles[i.talle] = (pr.talles[i.talle] || 0) + i.cant
+  }))
+  const unidadesDe = (nombre) => Object.values(porColegio[nombre] || {}).reduce((a, pr) => a + pr.total, 0)
+  const opciones = [...new Set([...colegios.map((c) => c.nombre), ...Object.keys(porColegio)])]
+    .sort((a, b) => unidadesDe(b) - unidadesDe(a) || a.localeCompare(b))
+  const [elegido, setElegido] = useState('')
+  const colegio = elegido || opciones[0] || 'todos'
+
+  // con "todos", la misma prenda de distintos colegios se cuenta aparte
+  const prendas = []
+  Object.entries(porColegio).forEach(([col, ps]) => {
+    if (colegio !== 'todos' && col !== colegio) return
+    Object.entries(ps).forEach(([nombre, pr]) => prendas.push({ nombre, col, ...pr }))
+  })
+  prendas.sort((a, b) => b.total - a.total)
+
+  return (
+    <div className="caja resumen-grid__ancho">
+      <div className="caja__fila">
+        <div>
+          <h2 className="caja__titulo">Qué prenda y qué talle vendés más</h2>
+          <p className="tenue chico">Unidades por colegio, {nombrePeriodo}</p>
+        </div>
+        <label className="talles-colegio__elegir">Colegio
+          <select value={colegio} onChange={(e) => setElegido(e.target.value)}>
+            {opciones.map((n) => <option key={n} value={n}>{n}{unidadesDe(n) ? '' : ' (sin ventas)'}</option>)}
+            <option value="todos">Todos los colegios</option>
+          </select>
+        </label>
+      </div>
+
+      {!prendas.length && <p className="tenue">Este colegio no tuvo ventas en este período.</p>}
+      <ul className="talles-colegio">
+        {prendas.map((pr) => {
+          const talles = Object.entries(pr.talles).sort((a, b) => b[1] - a[1])
+          const max = talles[0][1]
+          // si hay empate, se nombran todos los talles empatados
+          const tops = talles.filter(([, c]) => c === max).map(([t]) => corto(t))
+          const listaTops = tops.length > 1 ? tops.slice(0, -1).join(', ') + ' y ' + tops.at(-1) : tops[0]
+          return (
+            <li key={pr.col + pr.nombre} className="talles-colegio__prenda">
+              <div className="talles-colegio__cabeza">
+                <div>
+                  <b>{pr.nombre}</b>
+                  {colegio === 'todos' && <small className="tenue"> · {pr.col}</small>}
+                  <div className="chico tenue">{pr.total} {pr.total === 1 ? 'vendida' : 'vendidas'}</div>
+                </div>
+                <span className="talles-colegio__top">{tops.length > 1 ? 'Empatan' : 'Más vendido'}: <b>{tops.length > 1 ? 'talles' : 'talle'} {listaTops}</b> ({max} u.{tops.length > 1 ? ' c/u' : ''})</span>
+              </div>
+              <ol className="top-lista top-lista--talles">
+                {talles.map(([t, cant]) => (
+                  <li key={t}>
+                    <div className="top-lista__texto"><span>Talle {corto(t)}</span></div>
+                    <div className="top-lista__barra"><span style={{ width: `${(cant / max) * 100}%` }} /></div>
+                    <b>{cant} u.</b>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 
@@ -157,6 +234,7 @@ export default function Resumen() {
           <h2 className="caja__titulo">Ventas por colegio</h2>
           <Ranking filas={topColegios} formato={pesos} />
         </div>
+        <TallesPorColegio pedidos={actual} nombrePeriodo={PERIODOS.find(([k]) => k === periodo)[1].toLowerCase()} />
       </div>
     </>
   )

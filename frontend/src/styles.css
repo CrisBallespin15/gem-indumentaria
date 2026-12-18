@@ -636,6 +636,19 @@ p { line-height: 1.6; margin: 0 0 .9em; }
 .top-lista__barra { height: 14px; background: #eef0f2; border-radius: 0 4px 4px 0; }
 .top-lista__barra span { display: block; height: 100%; background: #8c2131; border-radius: 0 4px 4px 0; min-width: 3px; }
 .top-lista b { min-width: 70px; text-align: right; }
+/* qué prenda y qué talle se vende más, por colegio */
+.talles-colegio__elegir { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.talles-colegio__elegir select { min-height: 50px; min-width: 240px; max-width: 100%; padding: 8px 12px; border: 2px solid var(--linea); border-radius: var(--radio); background: #fff; font-size: 1.05rem; }
+.talles-colegio__elegir select:focus { outline: none; border-color: var(--rojo); box-shadow: 0 0 0 3px rgba(200, 16, 46, .15); }
+.talles-colegio { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.talles-colegio__prenda { border: 2px solid var(--linea); border-radius: var(--radio); padding: 14px 16px; }
+.talles-colegio__cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.talles-colegio__cabeza b { font-size: 1.05rem; }
+.talles-colegio__top { background: #fbeaec; color: #8c2131; border-radius: 999px; padding: 4px 12px; font-size: .95rem; white-space: nowrap; }
+.talles-colegio__top b { font-size: inherit; }
+.top-lista--talles { gap: 8px; }
+.top-lista--talles li { grid-template-columns: 76px minmax(60px, 1fr) 56px; gap: 10px; }
+.top-lista--talles b { min-width: 0; }
 
 /* ---------- hoja de preparación ---------- */
 .hoja__total { font-weight: 800; font-size: 1.1rem; }
